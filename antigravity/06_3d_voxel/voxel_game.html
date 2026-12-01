@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>體素島嶼沙盒｜3D Voxel Sandbox (Three.js 0.149.0)</title>
+<!-- Pinned CDN library: three@0.149.0 -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    background: #0B192C;
+    user-select: none;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* HUD Overlay */
+  .hud-top-left {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    background: rgba(12, 20, 32, 0.72);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: #F8FAFC;
+    font-size: 13px;
+    line-height: 1.6;
+    pointer-events: none;
+  }
+  .hud-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #FCD34D;
+    margin-bottom: 4px;
+  }
+  .hud-stats {
+    font-variant-numeric: tabular-nums;
+    color: #BAE6FD;
+    font-weight: 700;
+  }
+
+  .hud-top-right {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .hud-btn {
+    pointer-events: auto;
+    background: rgba(12, 20, 32, 0.78);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #FFFFFF;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.12s;
+  }
+  .hud-btn:hover { background: rgba(30, 48, 74, 0.9); transform: translateY(-1px); }
+
+  .controls-card {
+    background: rgba(12, 20, 32, 0.70);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 11px 15px;
+    color: #E2E8F0;
+    font-size: 12.5px;
+    line-height: 1.65;
+    pointer-events: none;
+  }
+  .controls-card strong { color: #FCD34D; }
+
+  /* Center Crosshair */
+  .crosshair {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .crosshair::before, .crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.75);
+  }
+  .crosshair::before { left: 9px; top: 0; width: 2px; height: 20px; }
+  .crosshair::after  { top: 9px; left: 0; width: 20px; height: 2px; }
+
+  /* Target badge near crosshair */
+  .target-info {
+    position: fixed;
+    left: 50%;
+    top: calc(50% + 22px);
+    transform: translateX(-50%);
+    background: rgba(12, 20, 32, 0.72);
+    color: #FDE68A;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Bottom 5-slot Hotbar */
+  .hotbar {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    padding: 9px 12px;
+    background: rgba(12, 20, 32, 0.80);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+  .slot {
+    width: 78px;
+    height: 76px;
+    border-radius: 11px;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.12s, border-color 0.12s, background 0.12s;
+  }
+  .slot.active {
+    border-color: #FBBF24;
+    background: rgba(251, 191, 36, 0.22);
+    transform: translateY(-4px);
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+  }
+  .slot-key {
+    position: absolute;
+    top: 4px;
+    left: 7px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #CBD5E1;
+  }
+  .slot.active .slot-key { color: #FDE68A; }
+  .slot-swatch {
+    width: 30px;
+    height: 30px;
+    border-radius: 5px;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+  }
+  .slot-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #F8FAFC;
+  }
+</style>
+</head>
+<body>
+
+<div class="hud-top-left">
+  <div class="hud-title">3D 體素島嶼沙盒（40×40）</div>
+  <div class="hud-stats" id="fpsCoord">FPS: -- ｜ 座標: X 0.0 / Y 0.0 / Z 0.0</div>
+  <div id="timeLabel" style="font-size:12px;color:#E2E8F0;margin-top:2px;">時段：晴朗白晝（按 N 切換日夜）</div>
+</div>
+
+<div class="hud-top-right">
+  <button class="hud-btn" id="dayNightBtn">🌙 切換日夜（N）</button>
+  <div class="controls-card">
+    <strong>操作提示</strong><br>
+    點擊畫面：鎖定滑鼠視角（或按住拖曳）<br>
+    <strong>W A S D</strong> 移動 ｜ <strong>Space</strong> 跳躍<br>
+    <strong>左鍵</strong> 拆除方塊 ｜ <strong>右鍵</strong> 放置方塊<br>
+    <strong>數字鍵 1–5</strong> 切換材質 ｜ <strong>Esc</strong> 釋放游標
+  </div>
+</div>
+
+<div class="crosshair"></div>
+<div class="target-info" id="targetInfo">對準方塊：--</div>
+
+<div class="hotbar" id="hotbar">
+  <div class="slot active" data-type="grass"><span class="slot-key">1</span><div class="slot-swatch" style="background:linear-gradient(#55B848 38%, #7C5338 38%);"></div><span class="slot-name">草地</span></div>
+  <div class="slot" data-type="stone"><span class="slot-key">2</span><div class="slot-swatch" style="background:repeating-linear-gradient(0deg,#7B8794 0 8px,#52606D 8px 10px);"></div><span class="slot-name">石磚</span></div>
+  <div class="slot" data-type="wood"><span class="slot-key">3</span><div class="slot-swatch" style="background:repeating-linear-gradient(90deg,#8B5A2B 0 7px,#6B4220 7px 10px);"></div><span class="slot-name">木頭</span></div>
+  <div class="slot" data-type="glass"><span class="slot-key">4</span><div class="slot-swatch" style="background:rgba(165,243,252,0.65);border-color:#E0F2FE;"></div><span class="slot-name">玻璃</span></div>
+  <div class="slot" data-type="lamp"><span class="slot-key">5</span><div class="slot-swatch" style="background:radial-gradient(#FFFBEB,#F59E0B);box-shadow:0 0 8px #FBBF24;"></div><span class="slot-name">發光燈塊</span></div>
+</div>
+
+<script>
+(function() {
+  // === 1. Web Audio API Procedural SFX ===
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function playBlockSfx(kind) {
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      if (kind === "break") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(68, now + 0.09);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+      } else {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      }
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    } catch (_) {}
+  }
+
+  // === 2. Procedural Pixel-Art Textures ===
+  function makePixelTex(drawFn) {
+    const c = document.createElement("canvas");
+    c.width = 16; c.height = 16;
+    const ctx = c.getContext("2d");
+    drawFn(ctx);
+    const tex = new THREE.CanvasTexture(c);
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    return tex;
+  }
+
+  const texGrassTop = makePixelTex(ctx => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const n = ((x * 37 + y * 53) % 19) / 19;
+      ctx.fillStyle = n > 0.65 ? "#63C74D" : n > 0.25 ? "#4DA83B" : "#3E8E2E";
+      ctx.fillRect(x, y, 1, 1);
+    }
+  });
+  const texGrassSide = makePixelTex(ctx => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const n = ((x * 29 + y * 41) % 13) / 13;
+      if (y < 4 || (y === 4 && (x % 3 !== 0))) {
+        ctx.fillStyle = n > 0.5 ? "#57B944" : "#449935";
+      } else {
+        ctx.fillStyle = n > 0.6 ? "#8A5D3B" : n > 0.2 ? "#734B2D" : "#5F3D24";
+      }
+      ctx.fillRect(x, y, 1, 1);
+    }
+  });
+  const texDirt = makePixelTex(ctx => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const n = ((x * 17 + y * 61) % 17) / 17;
+      ctx.fillStyle = n > 0.65 ? "#8B5E3C" : n > 0.25 ? "#734B2D" : "#5B3A22";
+      ctx.fillRect(x, y, 1, 1);
+    }
+  });
+  const texStone = makePixelTex(ctx => {
+    ctx.fillStyle = "#7D8590";
+    ctx.fillRect(0, 0, 16, 16);
+    ctx.fillStyle = "#5B636E";
+    ctx.fillRect(0, 7, 16, 1); ctx.fillRect(0, 15, 16, 1);
+    ctx.fillRect(7, 0, 1, 7); ctx.fillRect(15, 8, 1, 7);
+    ctx.fillStyle = "#959EA9";
+    ctx.fillRect(2, 2, 3, 2); ctx.fillRect(10, 10, 4, 2);
+  });
+  const texWood = makePixelTex(ctx => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      ctx.fillStyle = (x % 4 === 0) ? "#5E3A1E" : ((x + y) % 5 === 0 ? "#8C5930" : "#784925");
+      ctx.fillRect(x, y, 1, 1);
+    }
+  });
+  const texLeaf = makePixelTex(ctx => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const n = ((x * 43 + y * 23) % 11) / 11;
+      ctx.fillStyle = n > 0.6 ? "#3FA34D" : n > 0.2 ? "#2B7A37" : "#1F5E28";
+      ctx.fillRect(x, y, 1, 1);
+    }
+  });
+  const texGlass = makePixelTex(ctx => {
+    ctx.fillStyle = "rgba(186, 230, 253, 0.36)";
+    ctx.fillRect(0, 0, 16, 16);
+    ctx.strokeStyle = "#E0F2FE";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, 14, 14);
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.fillRect(3, 3, 4, 1); ctx.fillRect(3, 4, 1, 3);
+  });
+  const texLamp = makePixelTex(ctx => {
+    ctx.fillStyle = "#F59E0B";
+    ctx.fillRect(0, 0, 16, 16);
+    ctx.fillStyle = "#FEF3C7";
+    ctx.fillRect(3, 3, 10, 10);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(5, 5, 6, 6);
+  });
+
+  const BLOCK_NAMES = {
+    grass: "草地", dirt: "泥土", stone: "石磚", wood: "木頭", leaf: "樹葉", glass: "玻璃", lamp: "發光燈塊"
+  };
+
+  const MATERIALS = {
+    grass: [
+      new THREE.MeshLambertMaterial({ map: texGrassSide }),
+      new THREE.MeshLambertMaterial({ map: texGrassSide }),
+      new THREE.MeshLambertMaterial({ map: texGrassTop }),
+      new THREE.MeshLambertMaterial({ map: texDirt }),
+      new THREE.MeshLambertMaterial({ map: texGrassSide }),
+      new THREE.MeshLambertMaterial({ map: texGrassSide }),
+    ],
+    dirt: new THREE.MeshLambertMaterial({ map: texDirt }),
+    stone: new THREE.MeshLambertMaterial({ map: texStone }),
+    wood: new THREE.MeshLambertMaterial({ map: texWood }),
+    leaf: new THREE.MeshLambertMaterial({ map: texLeaf }),
+    glass: new THREE.MeshLambertMaterial({ map: texGlass, transparent: true, opacity: 0.72 }),
+    lamp: new THREE.MeshStandardMaterial({ map: texLamp, emissive: 0xFBBF24, emissiveIntensity: 0.9, roughness: 0.3 }),
+  };
+
+  // === 3. Scene, Camera, Renderer, Sky Gradient Dome ===
+  const scene = new THREE.Scene();
+  const fog = new THREE.FogExp2(0xBCE3FA, 0.015);
+  scene.fog = fog;
+
+  const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 180);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.appendChild(renderer.domElement);
+
+  // Sky Gradient Dome (ShaderMaterial)
+  const skyUniforms = {
+    topColor: { value: new THREE.Color(0x2B7DE9) },
+    bottomColor: { value: new THREE.Color(0xCBEBFB) },
+  };
+  const skyDome = new THREE.Mesh(
+    new THREE.SphereGeometry(120, 24, 16),
+    new THREE.ShaderMaterial({
+      uniforms: skyUniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+      vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `uniform vec3 topColor; uniform vec3 bottomColor; varying vec3 vPos;
+        void main(){ float h = normalize(vPos).y; gl_FragColor = vec4(mix(bottomColor, topColor, pow(max(h, 0.0), 0.65)), 1.0); }`
+    })
+  );
+  scene.add(skyDome);
+
+  // Lights
+  const hemiLight = new THREE.HemisphereLight(0xE0F2FE, 0x3F4D36, 0.78);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight(0xFFFBEB, 1.05);
+  sunLight.position.set(28, 38, 22);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(1024, 1024);
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 110;
+  const sc = 32;
+  sunLight.shadow.camera.left = -sc; sunLight.shadow.camera.right = sc;
+  sunLight.shadow.camera.top = sc;  sunLight.shadow.camera.bottom = -sc;
+  scene.add(sunLight);
+
+  // === 4. Procedural 40x40 Island Terrain + Water + >= 6 Voxel Trees ===
+  const GRID_HALF = 20; // 40 x 40
+  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+  const voxelMap = new Map(); // "x,y,z" -> { mesh, type, light? }
+  const blockMeshes = [];
+
+  function key(x, y, z) { return `${x},${y},${z}`; }
+
+  function addBlock(x, y, z, type) {
+    const k = key(x, y, z);
+    if (voxelMap.has(k)) return null;
+    const mesh = new THREE.Mesh(boxGeo, MATERIALS[type]);
+    mesh.position.set(x + 0.5, y + 0.5, z + 0.5);
+    mesh.castShadow = type !== "glass";
+    mesh.receiveShadow = true;
+    mesh.userData = { gx: x, gy: y, gz: z, type };
+    scene.add(mesh);
+    const entry = { mesh, type, light: null };
+    if (type === "lamp") {
+      const pl = new THREE.PointLight(0xFBBF24, 1.4, 9);
+      pl.position.set(x + 0.5, y + 0.5, z + 0.5);
+      scene.add(pl);
+      entry.light = pl;
+    }
+    voxelMap.set(k, entry);
+    blockMeshes.push(mesh);
+    return entry;
+  }
+
+  function removeBlock(x, y, z) {
+    const k = key(x, y, z);
+    const entry = voxelMap.get(k);
+    if (!entry) return;
+    scene.remove(entry.mesh);
+    if (entry.light) scene.remove(entry.light);
+    const idx = blockMeshes.indexOf(entry.mesh);
+    if (idx !== -1) blockMeshes.splice(idx, 1);
+    voxelMap.delete(k);
+  }
+
+  function heightAt(x, z) {
+    const dist = Math.sqrt((x * x + z * z)) / GRID_HALF;
+    const wave = Math.sin(x * 0.24) * 1.6 + Math.cos(z * 0.22) * 1.5 + Math.sin((x + z) * 0.16) * 1.1;
+    const base = 5.4 - dist * 5.6 + wave;
+    return Math.max(0, Math.round(base));
+  }
+
+  for (let x = -GRID_HALF; x < GRID_HALF; x++) {
+    for (let z = -GRID_HALF; z < GRID_HALF; z++) {
+      const h = heightAt(x, z);
+      for (let y = 0; y <= h; y++) {
+        let t = "stone";
+        if (y === h && h >= 2) t = "grass";
+        else if (y >= h - 1 && h >= 2) t = "dirt";
+        addBlock(x, y, z, t);
+      }
+    }
+  }
+
+  // Water Plane at y = 1.65 surrounding the island & coves
+  const waterMat = new THREE.MeshPhongMaterial({
+    color: 0x0EA5E9,
+    transparent: true,
+    opacity: 0.68,
+    shininess: 85,
+    specular: 0xBAE6FD,
+  });
+  const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), waterMat);
+  waterMesh.rotation.x = -Math.PI / 2;
+  waterMesh.position.y = 1.68;
+  waterMesh.receiveShadow = true;
+  scene.add(waterMesh);
+
+  // Build >= 6 Voxel Trees on high grassy spots
+  function plantTree(tx, tz) {
+    const groundY = heightAt(tx, tz);
+    if (groundY < 3) return;
+    const trunkH = 3 + (Math.abs(tx + tz) % 2);
+    for (let dy = 1; dy <= trunkH; dy++) addBlock(tx, groundY + dy, tz, "wood");
+    const topY = groundY + trunkH;
+    for (let dy = 0; dy <= 2; dy++) {
+      const r = dy === 2 ? 1 : 2;
+      for (let dx = -r; dx <= r; dx++) {
+        for (let dz = -r; dz <= r; dz++) {
+          if (dy === 2 && Math.abs(dx) === 1 && Math.abs(dz) === 1) continue;
+          if (dx === 0 && dz === 0 && dy === 0) continue;
+          addBlock(tx + dx, topY + dy, tz + dz, "leaf");
+        }
+      }
+    }
+  }
+  const treeSpots = [[-6, -5], [5, -6], [-8, 5], [7, 6], [1, -10], [-2, 8], [10, -1]];
+  treeSpots.forEach(([tx, tz]) => plantTree(tx, tz));
+
+  // Place a small starter landmark (stone pillar + glowing lamp) near spawn view
+  const lx = 2, lz = -2;
+  const lh = heightAt(lx, lz);
+  addBlock(lx, lh + 1, lz, "stone");
+  addBlock(lx, lh + 2, lz, "lamp");
+
+  // === 5. Selection Wireframe Outline (thick 12-edge 3D frame so it is crisp in all WebGL drivers) ===
+  function createSelectionBox() {
+    const grp = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+    const innerMat = new THREE.MeshBasicMaterial({ color: 0xFDE047 });
+    const s = 1.024;
+    const t = 0.028;
+    const h = s / 2;
+    const edges = [
+      // 4 along X
+      [s, t, t, 0, -h, -h], [s, t, t, 0, h, -h], [s, t, t, 0, -h, h], [s, t, t, 0, h, h],
+      // 4 along Y
+      [t, s, t, -h, 0, -h], [t, s, t, h, 0, -h], [t, s, t, -h, 0, h], [t, s, t, h, 0, h],
+      // 4 along Z
+      [t, t, s, -h, -h, 0], [t, t, s, h, -h, 0], [t, t, s, -h, h, 0], [t, t, s, h, h, 0],
+    ];
+    edges.forEach(([w, ht, d, x, y, z], idx) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, ht, d), idx % 2 === 0 ? innerMat : innerMat);
+      m.position.set(x, y, z);
+      grp.add(m);
+    });
+    // Subtle dark backing cage for contrast against bright sky/grass
+    const back = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(1.03, 1.03, 1.03)),
+      mat
+    );
+    grp.add(back);
+    return grp;
+  }
+  const selOutline = createSelectionBox();
+  selOutline.visible = false;
+  scene.add(selOutline);
+
+  // === 6. Player Physics & AABB Voxel Collision ===
+  // Spawn on elevated scenic overlook facing across the island, trees, water, and glowing lamp
+  const spawnX = -7.5, spawnZ = 10.5;
+  const gxS = Math.floor(spawnX), gzS = Math.floor(spawnZ);
+  const baseH = heightAt(gxS, gzS);
+  // Build a 3x3 stone lookout platform so player starts high with panoramic view
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dz = -1; dz <= 1; dz++) {
+      for (let y = baseH + 1; y <= baseH + 3; y++) {
+        addBlock(gxS + dx, y, gzS + dz, y === baseH + 3 ? "wood" : "stone");
+      }
+    }
+  }
+  const spawnGround = baseH + 3;
+  // Place a crisp target stone block at edge of platform in crosshair line of sight
+  const targetAheadX = gxS + 1, targetAheadZ = gzS - 2;
+  const targetAheadH = heightAt(targetAheadX, targetAheadZ);
+  for (let y = targetAheadH + 1; y <= spawnGround + 1; y++) {
+    addBlock(targetAheadX, y, targetAheadZ, y === spawnGround + 1 ? "stone" : "dirt");
+  }
+
+  const player = {
+    pos: new THREE.Vector3(spawnX, spawnGround + 1.05, spawnZ),
+    vel: new THREE.Vector3(0, 0, 0),
+    yaw: -0.62,
+    pitch: -0.18,
+    onGround: false,
+    radius: 0.32,
+    height: 1.72,
+    eyeH: 1.54,
+  };
+
+  function collidesAt(px, py, pz) {
+    const minX = Math.floor(px - player.radius);
+    const maxX = Math.floor(px + player.radius);
+    const minY = Math.floor(py + 0.02);
+    const maxY = Math.floor(py + player.height - 0.02);
+    const minZ = Math.floor(pz - player.radius);
+    const maxZ = Math.floor(pz + player.radius);
+    for (let x = minX; x <= maxX; x++) {
+      for (let y = minY; y <= maxY; y++) {
+        for (let z = minZ; z <= maxZ; z++) {
+          if (voxelMap.has(key(x, y, z))) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // === 7. Input & Controls ===
+  const keys = {};
+  let isDragging = false;
+  let lastMouse = { x: 0, y: 0 };
+
+  window.addEventListener("keydown", (e) => {
+    keys[e.code] = true;
+    if (e.code === "Digit1") selectSlot(0);
+    if (e.code === "Digit2") selectSlot(1);
+    if (e.code === "Digit3") selectSlot(2);
+    if (e.code === "Digit4") selectSlot(3);
+    if (e.code === "Digit5") selectSlot(4);
+    if (e.code === "KeyN") toggleDayNight();
+  });
+  window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+  renderer.domElement.addEventListener("click", () => {
+    ensureAudio();
+    if (document.pointerLockElement !== renderer.domElement && renderer.domElement.requestPointerLock) {
+      try { renderer.domElement.requestPointerLock(); } catch (_) {}
+    }
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    if (document.pointerLockElement === renderer.domElement) {
+      player.yaw -= e.movementX * 0.0022;
+      player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - e.movementY * 0.0022));
+    } else if (isDragging) {
+      const dx = e.clientX - lastMouse.x;
+      const dy = e.clientY - lastMouse.y;
+      lastMouse = { x: e.clientX, y: e.clientY };
+      player.yaw -= dx * 0.004;
+      player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - dy * 0.004));
+    }
+  });
+
+  renderer.domElement.addEventListener("mousedown", (e) => {
+    ensureAudio();
+    if (e.button === 0) {
+      isDragging = true;
+      lastMouse = { x: e.clientX, y: e.clientY };
+      handleBlockAction("break");
+    } else if (e.button === 2) {
+      handleBlockAction("place");
+    }
+  });
+  window.addEventListener("mouseup", () => { isDragging = false; });
+  renderer.domElement.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  window.addEventListener("wheel", (e) => {
+    const next = (activeSlot + (e.deltaY > 0 ? 1 : 4)) % 5;
+    selectSlot(next);
+  });
+
+  // Hotbar selection
+  const slots = [...document.querySelectorAll(".slot")];
+  const slotTypes = ["grass", "stone", "wood", "glass", "lamp"];
+  let activeSlot = 0;
+  function selectSlot(idx) {
+    activeSlot = idx;
+    slots.forEach((s, i) => s.classList.toggle("active", i === idx));
+  }
+  slots.forEach((s, i) => s.addEventListener("click", (e) => { e.stopPropagation(); selectSlot(i); }));
+
+  // Day/Night toggle
+  let isNight = false;
+  function toggleDayNight() {
+    isNight = !isNight;
+    if (isNight) {
+      skyUniforms.topColor.value.setHex(0x090D1A);
+      skyUniforms.bottomColor.value.setHex(0x1E293B);
+      fog.color.setHex(0x152033);
+      hemiLight.intensity = 0.25;
+      sunLight.intensity = 0.22;
+      sunLight.color.setHex(0x93C5FD);
+      document.getElementById("dayNightBtn").textContent = "☀️ 切換白晝（N）";
+      document.getElementById("timeLabel").textContent = "時段：星空夜晚（按 N 切換日夜）";
+    } else {
+      skyUniforms.topColor.value.setHex(0x2B7DE9);
+      skyUniforms.bottomColor.value.setHex(0xCBEBFB);
+      fog.color.setHex(0xBCE3FA);
+      hemiLight.intensity = 0.78;
+      sunLight.intensity = 1.05;
+      sunLight.color.setHex(0xFFFBEB);
+      document.getElementById("dayNightBtn").textContent = "🌙 切換日夜（N）";
+      document.getElementById("timeLabel").textContent = "時段：晴朗白晝（按 N 切換日夜）";
+    }
+  }
+  document.getElementById("dayNightBtn").addEventListener("click", (e) => { e.stopPropagation(); toggleDayNight(); });
+
+  // === 8. Raycasting ===
+  const raycaster = new THREE.Raycaster();
+  raycaster.far = 10.5;
+  let currentHit = null;
+
+  function updateRaycast() {
+    raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+    const hits = raycaster.intersectObjects(blockMeshes, false);
+    if (hits.length > 0) {
+      currentHit = hits[0];
+      const { gx, gy, gz, type } = currentHit.object.userData;
+      selOutline.position.set(gx + 0.5, gy + 0.5, gz + 0.5);
+      selOutline.visible = true;
+      document.getElementById("targetInfo").textContent = `對準方塊：${BLOCK_NAMES[type] || type} (${gx}, ${gy}, ${gz})`;
+    } else {
+      currentHit = null;
+      selOutline.visible = false;
+      document.getElementById("targetInfo").textContent = "對準方塊：無";
+    }
+  }
+
+  function handleBlockAction(mode) {
+    if (!currentHit) return;
+    const { gx, gy, gz } = currentHit.object.userData;
+    if (mode === "break") {
+      if (gy <= 0) return; // keep bedrock floor
+      removeBlock(gx, gy, gz);
+      playBlockSfx("break");
+    } else if (mode === "place") {
+      const n = currentHit.face.normal;
+      const nx = gx + Math.round(n.x);
+      const ny = gy + Math.round(n.y);
+      const nz = gz + Math.round(n.z);
+      // Prevent placing block inside player's own AABB
+      const overlapsPlayer =
+        nx + 1 > player.pos.x - player.radius && nx < player.pos.x + player.radius &&
+        ny + 1 > player.pos.y && ny < player.pos.y + player.height &&
+        nz + 1 > player.pos.z - player.radius && nz < player.pos.z + player.radius;
+      if (overlapsPlayer) return;
+      addBlock(nx, ny, nz, slotTypes[activeSlot]);
+      playBlockSfx("place");
+    }
+  }
+
+  // === 9. Main Loop & FPS Counter ===
+  let prevTime = performance.now();
+  let fpsFrames = 0, fpsLast = prevTime, fpsVal = 60;
+
+  function syncCamera() {
+    camera.position.set(player.pos.x, player.pos.y + player.eyeH, player.pos.z);
+    const euler = new THREE.Euler(player.pitch, player.yaw, 0, "YXZ");
+    camera.quaternion.setFromEuler(euler);
+  }
+
+  function stepPhysics(dt) {
+    const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+    const right = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
+    const move = new THREE.Vector3();
+    if (keys["KeyW"]) move.add(forward);
+    if (keys["KeyS"]) move.sub(forward);
+    if (keys["KeyD"]) move.add(right);
+    if (keys["KeyA"]) move.sub(right);
+    if (move.lengthSq() > 0) move.normalize();
+
+    const speed = 5.4;
+    player.vel.x = move.x * speed;
+    player.vel.z = move.z * speed;
+
+    if (keys["Space"] && player.onGround) {
+      player.vel.y = 7.4;
+      player.onGround = false;
+    }
+    player.vel.y -= 20.0 * dt;
+
+    // Axis-separated AABB resolution
+    const nx = player.pos.x + player.vel.x * dt;
+    if (!collidesAt(nx, player.pos.y, player.pos.z)) player.pos.x = nx;
+
+    const nz = player.pos.z + player.vel.z * dt;
+    if (!collidesAt(player.pos.x, player.pos.y, nz)) player.pos.z = nz;
+
+    const ny = player.pos.y + player.vel.y * dt;
+    if (!collidesAt(player.pos.x, ny, player.pos.z)) {
+      player.pos.y = ny;
+      player.onGround = false;
+    } else {
+      if (player.vel.y < 0) player.onGround = true;
+      player.vel.y = 0;
+    }
+
+    // Keep within island bounds & rescue if fell
+    if (player.pos.y < -5) {
+      player.pos.set(spawnX, spawnGround + 2.0, spawnZ);
+      player.vel.set(0, 0, 0);
+    }
+  }
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - prevTime) / 1000);
+    prevTime = now;
+
+    stepPhysics(dt);
+    syncCamera();
+    updateRaycast();
+    skyDome.position.copy(camera.position);
+
+    renderer.render(scene, camera);
+
+    fpsFrames++;
+    if (now - fpsLast >= 400) {
+      fpsVal = Math.round((fpsFrames * 1000) / (now - fpsLast));
+      fpsFrames = 0;
+      fpsLast = now;
+      document.getElementById("fpsCoord").textContent =
+        `FPS: ${fpsVal} ｜ 座標: X ${player.pos.x.toFixed(1)} / Y ${player.pos.y.toFixed(1)} / Z ${player.pos.z.toFixed(1)}`;
+    }
+    window.__voxelDebug = {
+      blocks: voxelMap.size,
+      hasSelection: selOutline.visible,
+      fps: fpsVal,
+      pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z },
+      isNight,
+    };
+  }
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  syncCamera();
+  updateRaycast();
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

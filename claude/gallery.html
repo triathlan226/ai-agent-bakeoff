@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>八項成果展示</title>
+<style>
+:root{--bg:#f4f1ea;--paper:#fffdf8;--ink:#1c1b19;--soft:#5e5a52;--line:#e2dcd0;--acc:#1f5c4a}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--paper:#1d1c1a;--ink:#eee9df;--soft:#b4aea3;--line:#2f2d29;--acc:#5db394}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.6;padding:32px 16px 60px}
+.wrap{max-width:1240px;margin:0 auto}
+header h1{font-family:"Noto Serif TC",serif;font-size:34px;font-weight:900}
+header p{color:var(--soft);margin-top:6px}
+header nav{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+header nav a{font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:20px;color:var(--ink);text-decoration:none;background:var(--paper)}
+section{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:22px}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.hd h2{font-size:21px}
+.hd h2 span{color:var(--acc);font-family:"Noto Serif TC",serif;margin-right:10px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{font-size:13px;font-weight:700;color:#fff;background:var(--acc);padding:6px 12px;border-radius:8px;text-decoration:none}
+.links a.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.desc{color:var(--soft);font-size:14px;margin:-6px 0 14px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+figure{margin:0}
+figure img,figure video{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:#000}
+figcaption{font-size:12.5px;color:var(--soft);margin-top:5px;text-align:center}
+.tall{max-width:360px;margin:0 auto}
+@media (max-width:760px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>八項成果展示</h1>
+  <p>所有預覽圖皆由程式產生並經檢查；各題技術方案、驗證與已知缺陷請見 <a href="SUMMARY.md">SUMMARY.md</a> 與 <a href="RUN_LOG.md">RUN_LOG.md</a>。</p>
+  <nav><a href="#t1">1 PDF 報告</a><a href="#t2">2 募資簡報</a><a href="#t3">3 SVG 插畫</a><a href="#t4">4 資訊圖卡</a><a href="#t5">5 FIRE 儀表板</a><a href="#t6">6 體素沙盒</a><a href="#t7">7 七邊形物理</a><a href="#t8">8 畢氏定理短片</a></nav>
+</header>
+
+<section id="t1">
+  <div class="hd"><h2><span>01</span>2026 台灣智慧電網與儲能發展簡報</h2><div class="links"><a href="01_pdf_report/report.pdf">開啟 PDF</a></div></div>
+  <p class="desc">4 頁 A4 雜誌專題風格｜3 張程式繪製圖表、對照表、3 個策略建議框</p>
+  <div class="grid g4">
+    <figure><img src="01_pdf_report/preview_page_1.png" alt="第1頁" loading="lazy"><figcaption>第 1 頁</figcaption></figure>
+    <figure><img src="01_pdf_report/preview_page_2.png" alt="第2頁" loading="lazy"><figcaption>第 2 頁</figcaption></figure>
+    <figure><img src="01_pdf_report/preview_page_3.png" alt="第3頁" loading="lazy"><figcaption>第 3 頁</figcaption></figure>
+    <figure><img src="01_pdf_report/preview_page_4.png" alt="第4頁" loading="lazy"><figcaption>第 4 頁</figcaption></figure>
+  </div>
+</section>
+
+<section id="t2">
+  <div class="hd"><h2><span>02</span>稻翼科技 AeroRice 募資簡報</h2><div class="links"><a href="02_pptx_deck/deck.pptx">下載 PPTX</a></div></div>
+  <p class="desc">6 頁 16:9｜全部為原生可編輯物件（文字框、形狀、表格、圖表）</p>
+  <div class="grid g3">
+    <figure><img src="02_pptx_deck/preview_slide_1.png" alt="封面" loading="lazy"><figcaption>① 封面</figcaption></figure>
+    <figure><img src="02_pptx_deck/preview_slide_2.png" alt="痛點" loading="lazy"><figcaption>② 台灣農業痛點</figcaption></figure>
+    <figure><img src="02_pptx_deck/preview_slide_3.png" alt="解決方案" loading="lazy"><figcaption>③ 解決方案流程</figcaption></figure>
+    <figure><img src="02_pptx_deck/preview_slide_4.png" alt="商業模式" loading="lazy"><figcaption>④ 商業模式比較</figcaption></figure>
+    <figure><img src="02_pptx_deck/preview_slide_5.png" alt="營收預測" loading="lazy"><figcaption>⑤ 三年營收預測</figcaption></figure>
+    <figure><img src="02_pptx_deck/preview_slide_6.png" alt="資金用途" loading="lazy"><figcaption>⑥ 資金用途與聯絡</figcaption></figure>
+  </div>
+</section>
+
+<section id="t3">
+  <div class="hd"><h2><span>03</span>台灣黑熊夕陽騎單車（手寫 SVG）</h2><div class="links"><a href="03_svg_art/bear_bike.svg">開啟 SVG</a></div></div>
+  <div class="grid g2">
+    <figure><img src="03_svg_art/preview_v1.png" alt="修正前" loading="lazy"><figcaption>修正前 preview_v1.png</figcaption></figure>
+    <figure><img src="03_svg_art/preview.png" alt="修正後" loading="lazy"><figcaption>修正後 preview.png</figcaption></figure>
+  </div>
+</section>
+
+<section id="t4">
+  <div class="hd"><h2><span>04</span>3 分鐘看懂：AI 資料中心為什麼這麼耗電？</h2><div class="links"><a href="04_infographic/infographic_9x16.png">原尺寸 PNG</a><a class="alt" href="04_infographic/infographic.html">HTML 原始檔</a></div></div>
+  <figure class="tall"><img src="04_infographic/infographic_9x16.png" alt="9:16 資訊圖卡" loading="lazy"><figcaption>1080 × 1920</figcaption></figure>
+</section>
+
+<section id="t5">
+  <div class="hd"><h2><span>05</span>FIRE 財務自由儀表板</h2><div class="links"><a href="05_fire_dashboard/index.html">開啟儀表板</a></div></div>
+  <div class="grid" style="grid-template-columns:3fr 1fr;align-items:start">
+    <figure><img src="05_fire_dashboard/preview_desktop.png" alt="桌面版" loading="lazy"><figcaption>桌面版 1440×900</figcaption></figure>
+    <figure><img src="05_fire_dashboard/preview_mobile.png" alt="手機版" loading="lazy"><figcaption>手機版 390×844</figcaption></figure>
+  </div>
+</section>
+
+<section id="t6">
+  <div class="hd"><h2><span>06</span>3D 體素小島沙盒</h2><div class="links"><a href="06_3d_voxel/voxel_game.html">開始遊玩（需網路載入 three.js）</a></div></div>
+  <figure><img src="06_3d_voxel/preview.png" alt="體素沙盒" loading="lazy"><figcaption>快捷欄、選取外框、FPS 與座標</figcaption></figure>
+</section>
+
+<section id="t7">
+  <div class="hd"><h2><span>07</span>旋轉七邊形 × 12 顆球（手寫物理）</h2><div class="links"><a href="07_physics_sim/heptagon_physics.html">開啟模擬</a><a class="alt" href="07_physics_sim/heptagon_physics.html?test=1">執行自我測試</a></div></div>
+  <div class="grid g2">
+    <figure><img src="07_physics_sim/preview.png" alt="運行中" loading="lazy"><figcaption>運行中（軌跡殘影開啟）</figcaption></figure>
+    <figure><img src="07_physics_sim/preview_test.png" alt="自我測試" loading="lazy"><figcaption>?test=1：穿牆 0 次</figcaption></figure>
+  </div>
+</section>
+
+<section id="t8">
+  <div class="hd"><h2><span>08</span>20 秒看懂畢氏定理</h2><div class="links"><a href="08_explainer_video/pythagorean.mp4">下載 MP4</a></div></div>
+  <div class="grid g2" style="align-items:start">
+    <figure><video src="08_explainer_video/pythagorean.mp4" controls preload="metadata" poster="08_explainer_video/storyboard.png"></video><figcaption>1920×1080・30fps・H.264＋AAC・21 秒</figcaption></figure>
+    <figure><img src="08_explainer_video/storyboard.png" alt="分鏡" loading="lazy"><figcaption>storyboard.png（平均抽 12 格）</figcaption></figure>
+  </div>
+</section>
+</div>
+</body>
+</html>

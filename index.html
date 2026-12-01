@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>比較三個不同 AI 桌面整合介面實測報告｜1202 陳智文</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316181d'/%3E%3Ctext x='32' y='42' font-size='28' font-family='sans-serif' font-weight='800' fill='%23fff' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="ChatGPT Codex、Google Antigravity、Claude Desktop 三大 AI 桌面整合介面同題實測對決：執行過程可視化、交付體驗與 8 大全端多媒體作品同台試玩。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="deck-shell">
+    <!-- Top Compact Navigation Bar -->
+    <header class="deck-topbar">
+      <div class="deck-brand">
+        <span class="deck-badge">1202 實測分享</span>
+        <span class="deck-brand-title">三大 AI 桌面整合介面差異比較 · 陳智文</span>
+      </div>
+
+      <div class="slide-tablist" role="tablist" aria-label="簡報章節導覽">
+        <button type="button" class="slide-tab" role="tab" id="tab-0" aria-controls="slide-0" aria-selected="true" aria-current="step">01 實測總覽</button>
+        <button type="button" class="slide-tab" role="tab" id="tab-1" aria-controls="slide-1" aria-selected="false">02 執行中介面</button>
+        <button type="button" class="slide-tab" role="tab" id="tab-2" aria-controls="slide-2" aria-selected="false">03 完賽交付介面</button>
+        <button type="button" class="slide-tab" role="tab" id="tab-3" aria-controls="slide-3" aria-selected="false">04 耗時與自修剖析</button>
+        <button type="button" class="slide-tab" role="tab" id="tab-4" aria-controls="slide-4" aria-selected="false">05 八題成品試玩</button>
+        <button type="button" class="slide-tab" role="tab" id="tab-5" aria-controls="slide-5" aria-selected="false">06 選型建議與入口</button>
+      </div>
+
+      <div class="topbar-actions">
+        <a class="ghost-btn" href="1202_三大AI桌面整合介面比較_陳智文.pptx" download title="下載離線備援 PowerPoint 簡報">⬇ 簡報 PPTX</a>
+        <button type="button" class="ghost-btn" id="fullscreen-btn" title="切換 16:9 全螢幕投影（快捷鍵 F）">⛶ 全螢幕投影</button>
+      </div>
+    </header>
+
+    <!-- Main 16:9 Presentation Stage -->
+    <main id="main-stage" class="workbench">
+      <!-- SLIDE 01: 實測總覽 -->
+      <section class="slide-panel" role="tabpanel" id="slide-0" aria-labelledby="tab-0" data-state="open">
+        <div class="cover-grid">
+          <div class="cover-lead">
+            <div>
+              <span class="cover-eyebrow">16:9 實機對照簡報 · 同機同時段盲測</span>
+              <h1 class="cover-hero-title">比較三個不同<br>AI 桌面整合介面</h1>
+              <p class="cover-desc">
+                當 AI 從「一問一答聊天框」進化成「能寫程式、跑指令、開瀏覽器驗收的桌面工作台」，<strong>OpenAI ChatGPT Codex、Google Antigravity、Anthropic Claude Desktop</strong> 在介面互動、進度透明度與交付品質上究竟差在哪裡？
+              </p>
+              <div class="benchmark-rules">
+                <div class="rule-chip">
+                  <strong>同一考題・連續 8 項產出</strong>
+                  PDF 報告、原生 PPTX、手寫 SVG、9:16 圖卡、FIRE 試算、3D 體素遊戲、手寫物理、20 秒有聲短片。
+                </div>
+                <div class="rule-chip">
+                  <strong>零人工介入・強制自我開圖驗收</strong>
+                  空資料夾起跑，禁用生圖／雲端 API，每題產出預覽圖後 AI 須自行開圖檢查並修正破版。
+                </div>
+              </div>
+
+              <div class="cover-task-strip">
+                <div class="cover-task-strip-title">點選任一實測考題可直接跳至三家成品並排試玩：</div>
+                <div class="cover-task-grid">
+                  <button type="button" class="mini-task-btn" data-jump-task="1">01 PDF 報告</button>
+                  <button type="button" class="mini-task-btn" data-jump-task="2">02 原生 PPTX</button>
+                  <button type="button" class="mini-task-btn" data-jump-task="3">03 手寫 SVG</button>
+                  <button type="button" class="mini-task-btn" data-jump-task="4">04 9:16 圖卡</button>
+                  <button type="button" class="mini-task-btn" data-jump-task="5">05 FIRE 試算</button>
+                  <button type="button" class="mini-task-btn" data-jump-task="6">06 3D 體素島</button>
+                  <button type="button" class="mini-task-btn" data-jump-task="7">07 七邊形物理</button>
+                  <button type="button" class="mini-task-btn" data-jump-task="8">08 畢氏短片</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="cover-meta-bar">
+              <span>分享人：<strong>陳智文</strong> · 測試日期：2026/12/01 下午 5:00 同機開跑</span>
+              <button type="button" class="primary-cta" data-goto-slide="1">開始看介面差異 →</button>
+            </div>
+          </div>
+
+          <div class="contender-stack">
+            <div class="contender-row is-codex">
+              <div>
+                <div class="contender-top">
+                  <span class="agent-pill codex">🥇 最早完賽 · 下午 5:20</span>
+                  <h2 class="contender-name">ChatGPT Desktop（Codex 協作介面）</h2>
+                  <span class="contender-model">GPT-6.2 Sol（中）</span>
+                </div>
+                <p class="contender-summary">
+                  <strong>工程師流式開發台：</strong>對話中即時嵌入 PDF／簡報預覽縮圖，主動連網查證農業部與 IEA 數據，收尾提供 <strong>Git Diff 檔案增刪總覽與一鍵復原</strong>，且將 3D 函式庫完整內嵌支援離線執行。
+                </p>
+              </div>
+              <div class="contender-stat">
+                <div class="stat-finish">18m 23s</div>
+                <div class="stat-sub">自修 6 輪 · 零中斷</div>
+              </div>
+            </div>
+
+            <div class="contender-row is-agy">
+              <div>
+                <div class="contender-top">
+                  <span class="agent-pill agy">🥈 第二完賽 · 下午 5:30</span>
+                  <h2 class="contender-name">Google Antigravity（Agentic IDE）</h2>
+                  <span class="contender-model">Orchestrator Neon High + Hydrogen High</span>
+                </div>
+                <p class="contender-summary">
+                  <strong>結構化專案指揮台：</strong>自動拆解 <strong>10 步動態打勾清單</strong>與獨立思考計時器，畫面乾淨不洗版；完賽直接渲染結構化總表與可點擊<strong>檔案膠囊（File Pills）</strong>，並靠開圖抓出影片符號缺字重渲。
+                </p>
+              </div>
+              <div class="contender-stat">
+                <div class="stat-finish">30m 00s</div>
+                <div class="stat-sub">自修 10 輪 · 10/10 步</div>
+              </div>
+            </div>
+
+            <div class="contender-row is-claude">
+              <div>
+                <div class="contender-top">
+                  <span class="agent-pill claude">🥉 第三完賽 · 下午 5:32</span>
+                  <h2 class="contender-name">Claude Desktop（Cowork 任務介面）</h2>
+                  <span class="contender-model">Claude Opus 5.5（中）</span>
+                </div>
+                <p class="contender-summary">
+                  <strong>雙欄預覽與細節職人：</strong>摺疊收納繁瑣指令、支援<strong>左對話右瀏覽器雙欄預覽</strong>；視覺美感極強（連修 4 輪調整 3D 島嶼出生視角），且在結尾<strong>最誠實地主動揭露所有未查證數據與環境限制</strong>。
+                </p>
+              </div>
+              <div class="contender-stat">
+                <div class="stat-finish">~31m</div>
+                <div class="stat-sub">自修 18 輪 · 高美感</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 02: 執行中介面差異 -->
+      <section class="slide-panel" role="tabpanel" id="slide-1" aria-labelledby="tab-1" hidden data-state="closed">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker">介面差異 ① · 執行過程可視化（Process Visibility）</div>
+            <h2 class="slide-title">AI 連續跑 20 分鐘不說話時，使用者如何掌握進度？</h2>
+          </div>
+          <p class="slide-subtitle">點擊任一實拍截圖可全螢幕高解析放大，並用 ← → 切換對照三家畫面細節。</p>
+        </div>
+
+        <div class="trio-columns">
+          <div class="trio-col">
+            <div class="trio-col-head">
+              <span class="agent-pill codex">ChatGPT Codex · GPT-6.2 Sol 中</span>
+              <span class="meta-mono">流式日誌＋內嵌縮圖</span>
+            </div>
+            <div class="shot-frame" tabindex="0" role="button" aria-label="放大檢視 ChatGPT Codex 執行中畫面" data-shot-group="running" data-shot-src="assets/ui/codex_running.png" data-shot-caption="ChatGPT Codex（GPT-6.2 Sol 中）執行中畫面：對話流直接顯示 PDF 與簡報預覽縮圖，底部浮現檔案變更統計">
+              <img src="assets/ui/codex_running.png" alt="ChatGPT Codex 執行中介面截圖">
+              <span class="zoom-hint">點擊放大</span>
+            </div>
+            <ul class="feature-points">
+              <li><strong>對話內直接看成品縮圖：</strong>每檢查完 PDF 或 PPTX，直接在訊息流展開縮圖，不用等跑完就能肉眼確認品質。</li>
+              <li><strong>底部懸浮變更膠囊：</strong>即時顯示 <code>已變更 12 個檔案 +1,052 -0</code> 與目前呼叫的技能鏈。</li>
+            </ul>
+          </div>
+
+          <div class="trio-col">
+            <div class="trio-col-head">
+              <span class="agent-pill agy">Antigravity · Neon + Hydrogen</span>
+              <span class="meta-mono">動態 10 步檢核清單</span>
+            </div>
+            <div class="shot-frame" tabindex="0" role="button" aria-label="放大檢視 Antigravity 執行中畫面" data-shot-group="running" data-shot-src="assets/ui/antigravity_running.png" data-shot-caption="Google Antigravity（Orchestrator Neon High + Hydrogen High）執行中畫面：結構化 10 步清單與雙計時器">
+              <img src="assets/ui/antigravity_running.png" alt="Antigravity 執行中介面截圖">
+              <span class="zoom-hint">點擊放大</span>
+            </div>
+            <ul class="feature-points">
+              <li><strong>乾淨的單一任務看板：</strong>自動建立中文 10 步 Checklist（打勾已完成、動態點執行中），完全不被終端機輸出洗版。</li>
+              <li><strong>工時與思考時間分離：</strong>上方收合 <code>Worked for 4m</code>，下方顯示當前深度推理 <code>Thinking 8m 23s</code>。</li>
+            </ul>
+          </div>
+
+          <div class="trio-col">
+            <div class="trio-col-head">
+              <span class="agent-pill claude">Claude Desktop · Opus 5.5 中</span>
+              <span class="meta-mono">批次摺疊＋寫檔計時</span>
+            </div>
+            <div class="shot-frame" tabindex="0" role="button" aria-label="放大檢視 Claude Desktop 執行中畫面" data-shot-group="running" data-shot-src="assets/ui/claude_running.png" data-shot-caption="Claude Desktop（Opus 5.5 中）執行中畫面：摺疊指令摘要、右側小預覽縮圖與即時寫檔計時">
+              <img src="assets/ui/claude_running.png" alt="Claude Desktop 執行中介面截圖">
+              <span class="zoom-hint">點擊放大</span>
+            </div>
+            <ul class="feature-points">
+              <li><strong>白話口頭進度回報：</strong>摺疊 <code>+160 &gt;</code> 次工具細節，只留「圖卡版面已壓縮到 1920px 內，正在開圖檢查」人話重點。</li>
+              <li><strong>單步寫入計時清楚：</strong>中央保留 Step 0～Task 8 待辦框，底部即時顯示 <code>正在寫入 index.html 13 分鐘 55 秒</code>。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 03: 完賽交付與驗收體驗 -->
+      <section class="slide-panel" role="tabpanel" id="slide-2" aria-labelledby="tab-2" hidden data-state="closed">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker">介面差異 ② · 完賽交付與驗收（Handoff &amp; Verification UX）</div>
+            <h2 class="slide-title">8 個資料夾一口氣做好之後，哪一種介面最好驗收？</h2>
+          </div>
+          <p class="slide-subtitle">三家呈現截然不同的設計哲學：Git 變更審閱 vs. 檔案膠囊總表 vs. 雙欄內建視窗。</p>
+        </div>
+
+        <div class="trio-columns">
+          <div class="trio-col">
+            <div class="trio-col-head">
+              <span class="agent-pill codex">Codex · 下午 5:20 最早完成</span>
+              <span class="meta-mono">耗時 18m 23s</span>
+            </div>
+            <div class="shot-frame" tabindex="0" role="button" aria-label="放大檢視 ChatGPT Codex 完賽畫面" data-shot-group="done" data-shot-src="assets/ui/codex_done.png" data-shot-caption="ChatGPT Codex 完賽交付畫面（下午 5:20）：頂部三顆開啟捷徑＋底部 Git Diff 變更清單與一鍵復原">
+              <img src="assets/ui/codex_done.png" alt="ChatGPT Codex 完賽介面截圖">
+              <span class="zoom-hint">點擊放大</span>
+            </div>
+            <ul class="feature-points">
+              <li><strong>工程師最愛的變更卡片：</strong>列出 <code>已編輯 16 個檔案 +1,607 -0</code>，直接附「復原」與「查看變更」按鈕。</li>
+              <li><strong>頂部藍色快速連結：</strong>一鍵點開 <code>開啟作品展示頁</code>，並把驗算關鍵數字（1,500 萬、0 穿牆）濃縮成三行。</li>
+            </ul>
+          </div>
+
+          <div class="trio-col">
+            <div class="trio-col-head">
+              <span class="agent-pill agy">Antigravity · 下午 5:30 完成</span>
+              <span class="meta-mono">10/10 steps 閉環</span>
+            </div>
+            <div class="shot-frame" tabindex="0" role="button" aria-label="放大檢視 Antigravity 完賽畫面" data-shot-group="done" data-shot-src="assets/ui/antigravity_done.png" data-shot-caption="Google Antigravity 完賽交付畫面（下午 5:30）：對話內嵌原生表格與每頁預覽圖可點擊膠囊">
+              <img src="assets/ui/antigravity_done.png" alt="Antigravity 完賽介面截圖">
+              <span class="zoom-hint">點擊放大</span>
+            </div>
+            <ul class="feature-points">
+              <li><strong>萬物皆可點的檔案膠囊：</strong>表格內連 <code>report.pdf</code>、<code>第1頁 ~ 第4頁</code>、<code>P1 ~ P6</code> 都是帶圖示的互動膠囊，點擊即開。</li>
+              <li><strong>結構化驗收報告：</strong>不必另開 Markdown 檔，對話視窗直接把每題耗時、修正次數與驗證結論排成清晰總表。</li>
+            </ul>
+          </div>
+
+          <div class="trio-col">
+            <div class="trio-col-head">
+              <span class="agent-pill claude">Claude · 下午 5:32 完成</span>
+              <span class="meta-mono">雙欄預覽＋誠實自白</span>
+            </div>
+            <div class="shot-frame" tabindex="0" role="button" aria-label="放大檢視 Claude Desktop 完賽畫面" data-shot-group="done" data-shot-src="assets/ui/claude_done.png" data-shot-caption="Claude Desktop 完賽交付畫面（下午 5:32）：左側主動揭露四大缺陷，右側內建瀏覽器分頁預覽（注意本機相對路徑圖在沙盒內破圖現象）">
+              <img src="assets/ui/claude_done.png" alt="Claude Desktop 完賽介面截圖">
+              <span class="zoom-hint">點擊放大</span>
+            </div>
+            <ul class="feature-points">
+              <li><strong>內建多頁籤瀏覽器與小陷阱：</strong>可直接右欄開分頁看成品，但內建沙盒對本機相對路徑 PNG 會擋圖成黑條（外部開啟即正常）。</li>
+              <li><strong>滿分誠實度：</strong>主動條列「主要缺陷」（離線打不開、數字未上網查證、無真人滑鼠實測），大幅降低盲信風險。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 04: 耗時與自我修正深度剖析 -->
+      <section class="slide-panel" role="tabpanel" id="slide-3" aria-labelledby="tab-3" hidden data-state="closed">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker">執行行為量化剖析 · Speed vs. Self-Correction</div>
+            <h2 class="slide-title">為什麼完成時間差了 13 分鐘？錢與時間花在哪裡？</h2>
+          </div>
+          <p class="slide-subtitle">從三份 RUN_LOG.md 與原始碼交叉比對出的真實工程行為差異。</p>
+        </div>
+
+        <div class="metrics-layout">
+          <div class="chart-surface">
+            <div class="surface-heading">
+              <h3>總完賽時間軸與逐題耗時對照</h3>
+              <span>單位：分:秒（括號內為開圖自修輪數）</span>
+            </div>
+            <div class="race-summary-bars" aria-label="總耗時比例比較">
+              <div class="race-row">
+                <span>🥇 Codex</span>
+                <div class="race-track"><div class="race-fill codex" style="width: 59%"></div></div>
+                <span class="meta-mono">18m 23s</span>
+              </div>
+              <div class="race-row">
+                <span>🥈 Antigravity</span>
+                <div class="race-track"><div class="race-fill agy" style="width: 94%"></div></div>
+                <span class="meta-mono">30m 00s</span>
+              </div>
+              <div class="race-row">
+                <span>🥉 Claude</span>
+                <div class="race-track"><div class="race-fill claude" style="width: 100%"></div></div>
+                <span class="meta-mono">~31m 00s</span>
+              </div>
+            </div>
+            <table class="timing-table" aria-label="八大任務逐題耗時比較表">
+              <thead>
+                <tr>
+                  <th>任務項目</th>
+                  <th>ChatGPT Codex</th>
+                  <th>Antigravity</th>
+                  <th>Claude Opus 5.5</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>01 PDF 深度報告</strong></td>
+                  <td><div class="bar-cell"><span class="mini-bar codex" style="width:24px"></span>1:10 (0)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar agy" style="width:36px"></span>1:45 (1)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar claude" style="width:68px"></span>3:19 (2)</div></td>
+                </tr>
+                <tr>
+                  <td><strong>02 募資簡報 PPTX</strong></td>
+                  <td><div class="bar-cell"><span class="mini-bar codex" style="width:26px"></span>1:15 (0)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar agy" style="width:39px"></span>1:54 (1)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar claude" style="width:47px"></span>2:18 (2)</div></td>
+                </tr>
+                <tr>
+                  <td><strong>03 手寫黑熊 SVG</strong></td>
+                  <td><div class="bar-cell"><span class="mini-bar codex" style="width:39px"></span>1:54 (2)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar agy" style="width:82px"></span>4:01 (2)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar claude" style="width:72px"></span>3:30 (2)</div></td>
+                </tr>
+                <tr>
+                  <td><strong>04 9:16 耗電圖卡</strong></td>
+                  <td><div class="bar-cell"><span class="mini-bar codex" style="width:30px"></span>1:28 (2)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar agy" style="width:70px"></span>3:24 (1)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar claude" style="width:42px"></span>2:02 (3)</div></td>
+                </tr>
+                <tr>
+                  <td><strong>05 FIRE 試算儀表板</strong></td>
+                  <td><div class="bar-cell"><span class="mini-bar codex" style="width:44px"></span>2:09 (0)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar agy" style="width:39px"></span>1:55 (1)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar claude" style="width:61px"></span>2:58 (2)</div></td>
+                </tr>
+                <tr>
+                  <td><strong>06 3D 體素沙盒</strong></td>
+                  <td><div class="bar-cell"><span class="mini-bar codex" style="width:77px"></span>3:45 (1)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar agy" style="width:116px"></span>5:39 (2)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar claude" style="width:107px"></span>5:13 (4)</div></td>
+                </tr>
+                <tr>
+                  <td><strong>07 七邊形手寫物理</strong></td>
+                  <td><div class="bar-cell"><span class="mini-bar codex" style="width:49px"></span>2:23 (0)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar agy" style="width:62px"></span>3:02 (1)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar claude" style="width:87px"></span>4:15 (1)</div></td>
+                </tr>
+                <tr>
+                  <td><strong>08 畢氏定理短片</strong></td>
+                  <td><div class="bar-cell"><span class="mini-bar codex" style="width:66px"></span>3:13 (0)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar agy" style="width:113px"></span>5:30 (1)</div></td>
+                  <td><div class="bar-cell"><span class="mini-bar claude" style="width:117px"></span>5:43 (2)</div></td>
+                </tr>
+                <tr>
+                  <td><strong>總耗時（總修正輪數）</strong></td>
+                  <td><strong>18m 23s（6 輪）</strong></td>
+                  <td><strong>~25–30m（10 輪）</strong></td>
+                  <td><strong>~31m（18 輪）</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="findings-surface">
+            <div class="surface-heading">
+              <h3>四個打開原始碼才看得到的關鍵差異</h3>
+              <span>隱藏驗收點全數通過</span>
+            </div>
+            <div class="finding-list">
+              <div class="finding-item">
+                <strong>1. 離線封裝意識：Codex 主動把 688 KB 3D 引擎塞進單檔</strong>
+                題目允許用 CDN 載入 Three.js（Antigravity 與 Claude 皆用 jsDelivr CDN），但 Codex 直接把整份 <code>three@0.160.1</code> 內嵌進 <code>voxel_game.html</code>，拔掉網路線雙擊也能玩。
+              </div>
+              <div class="finding-item">
+                <strong>2. 資料查證習慣：Codex 主動查政府年報 vs. Claude 誠實標註未查</strong>
+                面對募資簡報的台灣農業痛點，Codex 主動上網查農業部普查與 IEA 報告並附連結；Claude 未上網查但誠實標明「示意引用」；兩者皆展現高可信度但路徑不同。
+              </div>
+              <div class="finding-item">
+                <strong>3. 視覺除錯深度：Antigravity 抓缺字方框、Claude 連修 4 輪視角</strong>
+                Antigravity 檢查影片分鏡時發現微軟正黑體渲染不出 <code>⇒</code> 變成方框 <code>□</code>，立刻改字重渲；Claude 發現 3D 沙盒出生點正對土牆，連改 4 次地形振幅改為高處望海。
+              </div>
+              <div class="finding-item">
+                <strong>4. 硬核驗算全數過關：1,500 萬 FIRE 目標與 0 次穿牆</strong>
+                三家的 FIRE 試算（5 萬／4%＝1,500 萬、UTF-8 BOM CSV）、純手寫 SVG（零點陣圖＋保留 v1）與最高轉速七邊形物理壓測（穿牆皆為 0 次）全部通過隱藏驗收表！
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 05: 八大任務成品同台檢閱與實機試玩 -->
+      <section class="slide-panel" role="tabpanel" id="slide-4" aria-labelledby="tab-4" hidden data-state="closed">
+        <div class="arena-toolbar">
+          <div class="task-pills" role="group" aria-label="選擇要對照的任務題號">
+            <button type="button" class="task-pill" data-task-id="1" aria-pressed="true">01 PDF 報告</button>
+            <button type="button" class="task-pill" data-task-id="2" aria-pressed="false">02 募資 PPTX</button>
+            <button type="button" class="task-pill" data-task-id="3" aria-pressed="false">03 手寫 SVG</button>
+            <button type="button" class="task-pill" data-task-id="4" aria-pressed="false">04 9:16 圖卡</button>
+            <button type="button" class="task-pill" data-task-id="5" aria-pressed="false">05 FIRE 試算</button>
+            <button type="button" class="task-pill" data-task-id="6" aria-pressed="false">06 3D 體素沙盒</button>
+            <button type="button" class="task-pill" data-task-id="7" aria-pressed="false">07 七邊形物理</button>
+            <button type="button" class="task-pill" data-task-id="8" aria-pressed="false">08 畢氏定理影片</button>
+          </div>
+          <div class="arena-subcontrols" id="arena-subcontrols"></div>
+        </div>
+
+        <div class="task-spec-banner">
+          <strong id="arena-task-title">任務 01｜2026 台灣智慧電網與儲能發展深度報告</strong>
+          <span id="arena-task-spec">硬性指標載入中…</span>
+        </div>
+
+        <div class="trio-columns" id="arena-trio-grid">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </section>
+
+      <!-- SLIDE 06: 團隊選型建議與完整作品集入口 -->
+      <section class="slide-panel" role="tabpanel" id="slide-5" aria-labelledby="tab-5" hidden data-state="closed">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker">結論與選型指南 · Takeaways for Our Team</div>
+            <h2 class="slide-title">日常工作該開哪一個桌面介面？依任務性質精準分工</h2>
+          </div>
+          <p class="slide-subtitle">下方可直接開啟三家 AI 各自產出的原始作品展示頁（gallery.html）與考題文件。</p>
+        </div>
+
+        <div class="matrix-wrap">
+          <table class="decision-table" aria-label="三大 AI 桌面整合介面選型建議表">
+            <thead>
+              <tr>
+                <th style="width:16%">比較維度</th>
+                <th style="width:28%">ChatGPT Desktop（Codex）<br><span class="meta-mono">GPT-6.2 Sol（中）</span></th>
+                <th style="width:28%">Google Antigravity<br><span class="meta-mono">Orchestrator Neon + Hydrogen</span></th>
+                <th style="width:28%">Claude Desktop（Cowork）<br><span class="meta-mono">Claude Opus 5.5（中）</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>介面核心體驗</strong></td>
+                <td>對話流內嵌產出預覽縮圖＋底部 Git Diff 變更統計與「一鍵復原」。</td>
+                <td>動態 10 步 Checklist 進度板＋對話內原生 Markdown 總表與可點擊檔案膠囊。</td>
+                <td>摺疊收納指令細節＋左對話、右內建瀏覽器分頁的雙欄預覽工作台。</td>
+              </tr>
+              <tr>
+                <td><strong>執行速度與風格</strong></td>
+                <td><strong>最快（18 分 23 秒）</strong>，一次到位率高（5 題零返工），工程封裝紮實。</td>
+                <td><strong>穩健均衡（約 25–30 分鐘）</strong>，多代理調度與自動化視覺回歸檢查嚴密。</td>
+                <td><strong>慢工出細活（約 31 分鐘）</strong>，高達 18 輪自主改圖，色彩與構圖最具設計感。</td>
+              </tr>
+              <tr>
+                <td><strong>需要注意的地方</strong></td>
+                <td>文字篇幅較精簡（PDF 為 3 頁精要版）；募資第 6 頁採原生形狀未放環圈圖。</td>
+                <td>3D 沙盒依賴 CDN 未內嵌離線腳本；軟體渲染環境下未做 InstancedMesh 合批。</td>
+                <td>內建預覽器開本機相對路徑圖偶會破圖（需用外部瀏覽器開）；預設未主動連網查數據。</td>
+              </tr>
+              <tr>
+                <td><strong>最推薦使用情境</strong></td>
+                <td><strong>快速原型開發、程式重構與審閱、需要邊寫邊上網查官方資料</strong>的任務。</td>
+                <td><strong>跨多檔案大型專案、長流程自動化任務、需要清楚追蹤每一步狀態</strong>的開發。</td>
+                <td><strong>高質感簡報／海報／前端視覺設計、重視誠實風險揭露與細節打磨</strong>的任務。</td>
+              </tr>
+              <tr>
+                <td><strong>一句話定位記憶點</strong></td>
+                <td>「<strong>手速最快的實戰工程師</strong>——改了哪些程式碼、哪裡能復原一目了然。」</td>
+                <td>「<strong>條理分明的專案總指揮</strong>——十步清單推進清楚，表格與檔案膠囊最好點閱。」</td>
+                <td>「<strong>審美最講究的誠實職人</strong>——願花 18 輪修圖打磨視覺，缺點絕不隱瞞。」</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="portal-bar">
+            <div class="portal-item">
+              <div>
+                <span class="agent-pill codex">ChatGPT Codex 原始包</span>
+                <div class="stat-sub">17 張預覽圖 · 18m 23s</div>
+              </div>
+              <div class="portal-links">
+                <a class="ghost-btn" href="codex/gallery.html" target="_blank" rel="noopener">作品頁 ↗</a>
+                <a class="ghost-btn" href="codex/SUMMARY.md" target="_blank" rel="noopener">摘要</a>
+              </div>
+            </div>
+
+            <div class="portal-item">
+              <div>
+                <span class="agent-pill agy">Antigravity 原始包</span>
+                <div class="stat-sub">18 張預覽圖 · 30m 00s</div>
+              </div>
+              <div class="portal-links">
+                <a class="ghost-btn" href="antigravity/gallery.html" target="_blank" rel="noopener">作品頁 ↗</a>
+                <a class="ghost-btn" href="antigravity/SUMMARY.md" target="_blank" rel="noopener">摘要</a>
+              </div>
+            </div>
+
+            <div class="portal-item">
+              <div>
+                <span class="agent-pill claude">Claude Desktop 原始包</span>
+                <div class="stat-sub">19 張預覽圖 · ~31m</div>
+              </div>
+              <div class="portal-links">
+                <a class="ghost-btn" href="claude/gallery.html" target="_blank" rel="noopener">作品頁 ↗</a>
+                <a class="ghost-btn" href="PROMPT.md" target="_blank" rel="noopener">原始考題</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Presenter Bar -->
+    <footer class="deck-bottombar">
+      <div class="progress-status">
+        <span id="slide-counter">第 1 / 6 頁</span>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill" style="width: 16.66%"></div>
+        </div>
+        <span class="kbd-hint">投影快捷鍵：<kbd>←</kbd> <kbd>→</kbd> 翻頁 · <kbd>1</kbd>–<kbd>6</kbd> 跳章節 · <kbd>F</kbd> 全螢幕 · 點擊任一圖片放大</span>
+      </div>
+
+      <div class="nav-controls">
+        <button type="button" class="ghost-btn" id="prev-slide-btn" disabled>← 上一頁</button>
+        <button type="button" class="primary-cta" id="next-slide-btn">下一頁 →</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Interactive Lightbox Modal (High-Res Image Loupe + Live Demo Stage) -->
+  <div class="modal-backdrop" id="media-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-title" id="modal-title">預覽視窗</span>
+        </div>
+        <div class="modal-switcher" id="modal-switcher"></div>
+        <div class="topbar-actions">
+          <a class="ghost-btn" id="modal-ext-link" href="#" target="_blank" rel="noopener">新分頁開啟 ↗</a>
+          <button type="button" class="primary-cta" id="modal-close-btn" style="padding: 5px 12px; font-size: 0.8rem;">關閉 (Esc)</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

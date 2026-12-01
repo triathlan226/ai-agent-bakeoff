@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>旋轉七邊形｜物理實驗</title>
+<style>
+:root{color-scheme:dark;--back:#17292c;--panel:#20373a;--ink:#eff0d9;--soft:#acccc4;--edge:#426265;--gold:#f0ce93;--mint:#a9dac8}
+*{box-sizing:border-box}body{margin:0;background:var(--back);color:var(--ink);font:15px/1.5 "Microsoft JhengHei",system-ui,sans-serif}main{max-width:1360px;margin:auto;padding:26px 32px 30px}header{border-top:2px solid var(--mint);border-bottom:1px solid var(--edge);padding:11px 0;display:flex;justify-content:space-between;color:var(--mint);font-weight:700;letter-spacing:.13em}h1{font:800 clamp(28px,4vw,48px)/1.2 "Noto Serif TC","Microsoft JhengHei",serif;margin:15px 0 5px}p{margin:0;color:var(--soft)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:16px;margin-top:17px}.stage{position:relative;min-width:0;background:#162a2d;border:1px solid var(--edge);border-radius:12px;overflow:hidden}.stage canvas{width:100%;height:min(67vh,670px);min-height:420px;display:block}.stage .badge{position:absolute;top:12px;left:15px;color:var(--soft);font-size:13px;pointer-events:none}.stage output{position:absolute;bottom:11px;left:15px;color:var(--gold);background:#17292c;padding:5px 8px;border-radius:5px;max-width:92%}.side{display:flex;flex-direction:column;gap:14px}.pane{background:var(--panel);border:1px solid var(--edge);border-radius:11px;padding:17px 16px}h2{margin:0 0 11px;font-size:19px}.control{margin:18px 0}.control label{display:flex;justify-content:space-between;font-weight:700}.control output{color:var(--gold);font-variant-numeric:tabular-nums}.control input{width:100%;accent-color:var(--mint);margin:7px 0 0}.toggles{display:grid;gap:8px;margin-top:20px}.toggles button{border:1px solid #638283;background:#29494a;color:var(--ink);border-radius:5px;padding:8px 9px;cursor:pointer;text-align:left;font:inherit}.toggles button:hover,.toggles button[aria-pressed=true]{background:#40645e}.toggles button.reset{background:var(--gold);color:#283133;text-align:center;font-weight:800}.toggles button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.energy-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.energy-head output{font-size:12px;color:var(--gold);font-variant-numeric:tabular-nums}.energy canvas{width:100%;height:84px;display:block}.energy p{font-size:12px;margin-top:8px}
+@media(max-width:750px){main{padding:12px 13px 24px}.layout{grid-template-columns:1fr}.stage canvas{height:62vw;min-height:300px}.side{display:grid;grid-template-columns:1fr 1fr;align-items:start}}
+@media(max-width:480px){.side{grid-template-columns:1fr}.stage canvas{height:95vw}.stage .badge{font-size:11px}.stage output{font-size:11px}}
+</style>
+<main><header><span>物理實驗</span><span>12 顆圓球</span></header>
+<h1>旋轉七邊形</h1><p>調整轉速、重力與彈性，觀察牆面如何改變圓球的運動。</p>
+<div class="layout">
+<section class="stage" aria-label="七邊形容器與圓球"><canvas id="stage" aria-label="圓球碰撞動畫"></canvas><div class="badge">固定步長 1／480 秒</div><output id="test" hidden></output></section>
+<aside class="side"><section class="pane"><h2>模擬參數</h2>
+<div class="control"><label for="spin">旋轉速度 <output id="spinValue"></output></label><input id="spin" type="range" min="-2.8" max="2.8" value=".85" step=".05"></div>
+<div class="control"><label for="gravity">重力 <output id="gravityValue"></output></label><input id="gravity" type="range" min="0" max="850" value="395" step="5"></div>
+<div class="control"><label for="bounce">彈性係數 <output id="bounceValue"></output></label><input id="bounce" type="range" min="0" max="1" value=".91" step=".01"></div>
+<div class="toggles"><button id="slow" aria-pressed="false">播放速度　<span>1×</span></button><button id="trail" aria-pressed="true">軌跡殘影　<span>開</span></button><button id="reset" class="reset">重新投放</button></div></section>
+<section class="pane energy"><div class="energy-head"><h2>系統總動能</h2><output id="energyValue">0</output></div><canvas id="energy" aria-label="總動能的即時波形圖"></canvas><p>過去 8 秒・任意單位</p></section></aside>
+</div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const testMode=new URLSearchParams(location.search).get('test')==='1';
+const dt=1/480, sides=7, radius=290, apothem=radius*Math.cos(Math.PI/sides);
+const colors=['#f6bb86','#c7df9b','#a9d9ed','#ec9c9a','#d9b7e4','#e9d185','#97d8c3','#f2aa83','#b2bce6','#bdd99e','#e9a4c1','#91c6dd'];
+const stage=$('stage'),energy=$('energy'),g=stage.getContext('2d'),eg=energy.getContext('2d');
+const sim={angle:0,omega:.85,gravity:395,bounce:.91,slow:false,trails:true,time:0,balls:[],energy:[],sampleAt:0};
+const stats={wallCrossings:0,maxOverlap:0,maxWallPenetration:0,peakOverlapBeforeSolve:0,steps:0,elapsed:0,done:false};
+if(testMode)window.__stats=stats;
+let accumulator=0, realStart, last;
+function reset(){
+  sim.angle=-.2;sim.time=0;sim.sampleAt=0;sim.energy=[];
+  accumulator=0;
+  sim.balls=colors.map((color,i)=>{
+    const a=i*2.399963, d=15+37*Math.sqrt(i),r=15+(i*7)%11;
+    return {n:i+1,x:d*Math.cos(a),y:d*Math.sin(a)-45,vx:135*Math.cos(a+.65),vy:110*Math.sin(a+1),r,
+      im:1/((r/18)**2),color,trail:[]};
+  });
+}
+function inputs(){
+  sim.omega=Number($('spin').value);sim.gravity=Number($('gravity').value);sim.bounce=Number($('bounce').value);
+  $('spinValue').textContent=sim.omega.toFixed(2)+' 弧度／秒';
+  $('gravityValue').textContent=sim.gravity+' 像素／秒²';
+  $('bounceValue').textContent=sim.bounce.toFixed(2);
+}
+for(const id of ['spin','gravity','bounce'])$(id).addEventListener('input',inputs);
+$('slow').onclick=()=>{
+  sim.slow=!sim.slow;
+  $('slow').setAttribute('aria-pressed',sim.slow);
+  $('slow').querySelector('span').textContent=sim.slow?'0.25×':'1×';
+};
+$('trail').onclick=()=>{
+  sim.trails=!sim.trails;
+  $('trail').setAttribute('aria-pressed',sim.trails);
+  $('trail').querySelector('span').textContent=sim.trails?'開':'關';
+  if(!sim.trails)for(const ball of sim.balls)ball.trail.length=0;
+};
+$('reset').onclick=reset;
+if(testMode){
+  $('spin').value=$('spin').max;
+  $('gravity').value=$('gravity').max;
+  for(const id of ['spin','gravity','bounce','slow','reset'])$(id).disabled=true;
+  $('test').hidden=false;
+}
+inputs();reset();
+
+function walls(){
+  return Array.from({length:sides},(_,i)=>{
+    const a=sim.angle+(i+.5)*Math.PI*2/sides;
+    return [Math.cos(a),Math.sin(a)];
+  });
+}
+function wallResponse(ball,normals){
+  for(const [nx,ny] of normals){
+    const d=ball.x*nx+ball.y*ny+ball.r-apothem;
+    if(d<=0)continue;
+    ball.x-=d*nx;ball.y-=d*ny;
+    const px=ball.x+ball.r*nx,py=ball.y+ball.r*ny;
+    const rvx=ball.vx+sim.omega*py,rvy=ball.vy-sim.omega*px;
+    const speed=rvx*nx+rvy*ny;
+    if(speed<=0)continue;
+    const normalDelta=(1+(speed<20?0:sim.bounce))*speed;
+    const tangential=rvx*(-ny)+rvy*nx;
+    const friction=Math.sign(tangential)*Math.min(Math.abs(tangential),.19*normalDelta);
+    ball.vx-=normalDelta*nx-friction*ny;
+    ball.vy-=normalDelta*ny+friction*nx;
+  }
+}
+function pairResponse(a,b){
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),overlap=a.r+b.r-d;
+  if(overlap<=0)return;
+  const nx=d>1e-9?dx/d:1,ny=d>1e-9?dy/d:0,mass=a.im+b.im;
+  const shift=overlap/mass;
+  a.x-=shift*a.im*nx;a.y-=shift*a.im*ny;
+  b.x+=shift*b.im*nx;b.y+=shift*b.im*ny;
+  const speed=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+  if(speed>=0)return;
+  const impulse=-(1+sim.bounce)*speed/mass;
+  a.vx-=impulse*a.im*nx;a.vy-=impulse*a.im*ny;
+  b.vx+=impulse*b.im*nx;b.vy+=impulse*b.im*ny;
+}
+function overlapDepth(){
+  let depth=0;
+  for(let i=0;i<sim.balls.length;i++)for(let j=i+1;j<sim.balls.length;j++){
+    const a=sim.balls[i],b=sim.balls[j];
+    depth=Math.max(depth,a.r+b.r-Math.hypot(a.x-b.x,a.y-b.y));
+  }
+  return depth;
+}
+function physics(){
+  sim.angle=(sim.angle+sim.omega*dt)%(Math.PI*2);
+  sim.time+=dt;
+  for(const ball of sim.balls){
+    ball.vy+=sim.gravity*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+  }
+  const normals=walls();
+  if(testMode)stats.peakOverlapBeforeSolve=Math.max(stats.peakOverlapBeforeSolve,overlapDepth());
+  for(let pass=0;pass<20;pass++){
+    for(let i=0;i<sim.balls.length;i++)
+      for(let j=i+1;j<sim.balls.length;j++)pairResponse(sim.balls[i],sim.balls[j]);
+    for(const ball of sim.balls)wallResponse(ball,normals);
+  }
+  if(testMode){
+    for(const ball of sim.balls){
+      const penetration=Math.max(0,...normals.map(([nx,ny])=>ball.x*nx+ball.y*ny+ball.r-apothem));
+      stats.maxWallPenetration=Math.max(stats.maxWallPenetration,penetration);
+      if(penetration>.01)stats.wallCrossings++;
+    }
+    stats.maxOverlap=Math.max(stats.maxOverlap,overlapDepth());
+    stats.steps++;
+  }
+  if(sim.time>=sim.sampleAt){
+    sim.sampleAt+=1/30;
+    let kinetic=0;
+    for(const b of sim.balls){
+      kinetic+=(b.vx*b.vx+b.vy*b.vy)/(2*b.im);
+      if(sim.trails){b.trail.push([b.x,b.y]);if(b.trail.length>16)b.trail.shift();}
+    }
+    sim.energy.push(kinetic);
+    if(sim.energy.length>240)sim.energy.shift();
+  }
+}
+function canvasSize(canvas){
+  const scale=Math.min(2,devicePixelRatio||1);
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){
+    canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+  }
+  canvas.getContext('2d').setTransform(scale,0,0,scale,0,0);
+  return [w,h];
+}
+function polygon(){
+  g.beginPath();
+  for(let i=0;i<sides;i++){
+    const a=sim.angle+i*Math.PI*2/sides,x=radius*Math.cos(a),y=radius*Math.sin(a);
+    if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+  }
+  g.closePath();
+}
+function draw(){
+  const [w,h]=canvasSize(stage);
+  g.fillStyle='#162a2d';g.fillRect(0,0,w,h);
+  g.fillStyle='#3a5253';
+  for(let x=12;x<w;x+=21)for(let y=12;y<h;y+=21)g.fillRect(x,y,1.2,1.2);
+  g.save();g.translate(w/2,h/2);
+  const scale=Math.min((w-30)/630,(h-20)/630);
+  g.scale(scale,scale);
+  const grad=g.createRadialGradient(0,-65,30,0,0,330);
+  grad.addColorStop(0,'#2e4b4c');grad.addColorStop(1,'#1a3436');
+  polygon();g.fillStyle=grad;g.fill();
+  g.strokeStyle='#73a598';g.lineWidth=13;g.globalAlpha=.18;g.stroke();
+  g.globalAlpha=1;g.strokeStyle='#b7e1cb';g.lineWidth=3.6;g.stroke();
+  g.save();g.clip();
+  for(const b of sim.balls){
+    if(sim.trails&&b.trail.length>1){
+      for(let i=1;i<b.trail.length;i++){
+        g.beginPath();g.moveTo(...b.trail[i-1]);g.lineTo(...b.trail[i]);
+        g.globalAlpha=(i/b.trail.length)*.28;g.strokeStyle=b.color;g.lineWidth=2+(i/b.trail.length)*b.r*.47;g.lineCap='round';g.stroke();
+      }
+      g.globalAlpha=1;
+    }
+    g.beginPath();g.arc(b.x,b.y,b.r,0,Math.PI*2);g.fillStyle=b.color;g.fill();
+    g.strokeStyle='#172c2d';g.lineWidth=1.65;g.stroke();
+    g.beginPath();g.arc(b.x,b.y,b.r-3.2,3.7,4.94);g.strokeStyle='#ffffff8c';g.lineWidth=1.35;g.stroke();
+    g.fillStyle='#213439';g.font='bold 15px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(b.n,b.x,b.y+.65);
+  }
+  g.restore();
+  for(let i=0;i<sides;i++){
+    const a=sim.angle+i*Math.PI*2/sides;
+    g.beginPath();g.arc(radius*Math.cos(a),radius*Math.sin(a),5,0,Math.PI*2);
+    g.fillStyle='#eacf94';g.fill();
+  }
+  g.restore();
+  const [ew,eh]=canvasSize(energy);
+  eg.clearRect(0,0,ew,eh);
+  for(let i=1;i<=4;i++){
+    eg.beginPath();eg.moveTo(0,i*eh/4-.5);eg.lineTo(ew,i*eh/4-.5);eg.strokeStyle='#466468';eg.stroke();
+  }
+  const max=Math.max(10,...sim.energy)*1.08;
+  eg.beginPath();
+  sim.energy.forEach((value,i)=>{
+    const x=(240-sim.energy.length+i)*ew/239,y=eh-3-(eh-7)*value/max;
+    if(i)eg.lineTo(x,y);else eg.moveTo(x,y);
+  });
+  eg.strokeStyle='#edcc89';eg.lineWidth=2;eg.stroke();
+  const current=sim.energy.at(-1)||0;
+  $('energyValue').textContent=new Intl.NumberFormat('zh-TW',{notation:'compact',maximumFractionDigits:2}).format(current);
+}
+function frame(now){
+  if(realStart===undefined){realStart=now;last=now;}
+  if(testMode){
+    const target=Math.min(9600,Math.floor((now-realStart)/1000/dt));
+    while(stats.steps<target)physics();
+    stats.elapsed=stats.steps*dt;stats.done=stats.steps===9600;
+    $('test').textContent=(stats.done?'測試完成':'測試中 '+stats.elapsed.toFixed(1)+' 秒')+
+      '｜穿牆 '+stats.wallCrossings+' 次｜最大重疊 '+stats.maxOverlap.toFixed(4)+' 像素';
+  }else{
+    accumulator+=Math.min(.065,(now-last)/1000)*(sim.slow?.25:1);
+    while(accumulator>=dt){physics();accumulator-=dt;}
+  }
+  last=now;draw();requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></html>

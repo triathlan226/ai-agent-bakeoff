@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>2026 台灣智慧電網與儲能發展簡報</title>
+<style>
+@page { size: A4; margin: 0; }
+:root{
+  --navy:#0B2540; --navy2:#123A5E; --teal:#0F8B8D; --amber:#F2A541; --coral:#E4572E;
+  --ink:#1D2B36; --muted:#6B7A86; --line:#DDE3E8; --paper:#FBFAF7; --tint:#EEF5F5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);font-size:10pt;line-height:1.75;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;background:var(--paper)}
+.page:last-child{page-break-after:auto}
+.serif{font-family:"Noto Serif TC","PMingLiU",serif}
+
+/* 頁首頁尾 */
+.hdr{position:absolute;top:0;left:0;right:0;height:16mm;padding:0 16mm;display:flex;align-items:center;justify-content:space-between;border-bottom:0.6pt solid var(--line);font-size:8pt;color:var(--muted);letter-spacing:.06em}
+.hdr b{color:var(--navy);font-weight:700}
+.hdr .tag{background:var(--navy);color:#fff;padding:1.2mm 3mm;border-radius:1mm;font-weight:700;letter-spacing:.1em}
+.ftr{position:absolute;bottom:0;left:0;right:0;height:13mm;padding:0 16mm;display:flex;align-items:center;justify-content:space-between;border-top:0.6pt solid var(--line);font-size:7.8pt;color:var(--muted)}
+.ftr .pn{font-weight:700;color:var(--navy);font-size:9pt;letter-spacing:.08em}
+.ftr .demo{color:var(--coral);font-weight:700}
+.body{position:absolute;top:22mm;left:16mm;right:16mm;bottom:19mm}
+
+/* 封面 */
+.cover-hero{position:absolute;top:0;left:0;right:0;height:168mm;background:linear-gradient(150deg,#071a2e 0%,#0B2540 45%,#0f4a5c 100%);color:#fff;padding:20mm 16mm 0}
+.cover-hero svg.deco{position:absolute;inset:0;width:100%;height:100%}
+.kicker{position:relative;display:flex;gap:4mm;align-items:center;font-size:8.5pt;letter-spacing:.25em;color:#9fd4d5}
+.kicker span.bar{display:inline-block;width:14mm;height:1.2pt;background:var(--amber)}
+.cover-title{position:relative;margin-top:16mm;font-size:34pt;line-height:1.28;font-weight:900;letter-spacing:.02em}
+.cover-title em{font-style:normal;color:var(--amber)}
+.cover-sub{position:relative;margin-top:6mm;font-size:12pt;color:#cfe3ea;max-width:140mm;line-height:1.7}
+.kpis{position:absolute;left:16mm;right:16mm;bottom:12mm;display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+.kpi{background:rgba(255,255,255,.07);border:0.6pt solid rgba(255,255,255,.22);border-radius:2mm;padding:4mm 5mm}
+.kpi .n{font-size:24pt;font-weight:900;line-height:1.1;color:#fff}
+.kpi .n small{font-size:11pt;font-weight:700;color:var(--amber);margin-left:1mm}
+.kpi .l{font-size:8.5pt;color:#b8d0d9;margin-top:1.5mm;line-height:1.5}
+.cover-lower{position:absolute;top:176mm;left:16mm;right:16mm;bottom:58mm;display:grid;grid-template-columns:1.35fr 1fr;gap:9mm}
+.lead h3{font-size:13pt;color:var(--navy);margin-bottom:3mm;font-weight:900}
+.lead p{font-size:9.8pt;text-align:justify;margin-bottom:2.5mm}
+.lead p:first-of-type::first-letter{font-family:"Noto Serif TC",serif;float:left;font-size:30pt;line-height:1;padding:1mm 2mm 0 0;color:var(--teal);font-weight:900}
+.toc{border-left:2pt solid var(--teal);padding-left:6mm}
+.toc h4{font-size:9pt;letter-spacing:.2em;color:var(--teal);margin-bottom:3mm}
+.toc ol{list-style:none}
+.toc li{display:flex;justify-content:space-between;border-bottom:0.6pt dashed var(--line);padding:2.1mm 0;font-size:10pt}
+.toc li b{color:var(--navy);margin-right:3mm;font-family:"Noto Serif TC",serif}
+.toc li span.p{color:var(--muted);font-size:9pt}
+
+/* 內頁 */
+.sec-no{font-family:"Noto Serif TC",serif;font-size:30pt;font-weight:900;color:var(--teal);line-height:1;opacity:.9}
+.sec-head{display:flex;gap:5mm;align-items:flex-end;margin-bottom:4mm}
+.sec-head h2{font-size:17pt;font-weight:900;color:var(--navy);line-height:1.25}
+.sec-head .en{font-size:7.5pt;letter-spacing:.22em;color:var(--muted);display:block;font-weight:500}
+.deck{font-size:10.5pt;color:#3a4b57;border-left:2pt solid var(--amber);padding-left:4mm;margin-bottom:4mm;line-height:1.7}
+.fig{background:#fff;border:0.6pt solid var(--line);border-radius:2mm;padding:3.5mm 4mm 2mm}
+.fig .cap{display:flex;justify-content:space-between;align-items:baseline;font-size:8.5pt;color:var(--muted);margin-bottom:1mm}
+.fig .cap b{font-size:10pt;color:var(--navy)}
+.fig img{width:100%;display:block}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:7mm}
+p.t{text-align:justify;margin-bottom:2.4mm}
+.legend{list-style:none;margin-top:1mm}
+.legend li{display:flex;align-items:center;gap:2.5mm;padding:1.5mm 0;border-bottom:0.6pt solid var(--line);font-size:9pt;line-height:1.35;white-space:nowrap}
+.legend li small{display:block;font-size:7.5pt;color:var(--muted)}
+.legend li i{width:3.4mm;height:3.4mm;border-radius:.8mm;display:inline-block;flex:none}
+.legend li b{margin-left:auto;font-size:11pt;color:var(--navy)}
+.callout{background:var(--navy);color:#fff;border-radius:2mm;padding:4mm 5mm;font-size:9.4pt;line-height:1.7}
+.callout b{color:var(--amber)}
+.pull{font-family:"Noto Serif TC",serif;font-size:12.5pt;font-weight:700;color:var(--navy);line-height:1.6;padding:3mm 0;border-top:1.2pt solid var(--navy);border-bottom:0.6pt solid var(--navy)}
+
+table.cmp{width:100%;border-collapse:collapse;font-size:8.8pt;line-height:1.55;background:#fff}
+table.cmp th{background:var(--navy);color:#fff;font-weight:700;padding:2.4mm 2.5mm;text-align:left;font-size:8.8pt}
+table.cmp td{padding:2.4mm 2.5mm;border-bottom:0.6pt solid var(--line);vertical-align:top}
+table.cmp tr:nth-child(even) td{background:#F5F8F9}
+table.cmp td.score{font-weight:900;font-size:11pt;text-align:center;white-space:nowrap}
+.lv{display:inline-block;padding:.4mm 2mm;border-radius:5mm;font-size:8pt;font-weight:700;color:#fff;white-space:nowrap}
+.lv.h{background:var(--coral)} .lv.m{background:var(--amber);color:#3b2a00} .lv.l{background:var(--teal)}
+
+.strat{display:grid;grid-template-columns:1fr;gap:5.5mm}
+.box{display:grid;grid-template-columns:22mm 1fr;background:#fff;border:0.6pt solid var(--line);border-radius:2.5mm;overflow:hidden}
+.box .idx{background:var(--teal);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif}
+.box .idx b{font-size:24pt;line-height:1}
+.box .idx span{font-size:7pt;letter-spacing:.2em;margin-top:1.5mm;font-family:"Noto Sans TC",sans-serif}
+.box:nth-child(2) .idx{background:var(--navy)}
+.box:nth-child(3) .idx{background:#C9822A}
+.box .ct{padding:5mm 6mm}
+.box h3{font-size:12pt;color:var(--navy);font-weight:900;margin-bottom:1.5mm}
+.box .why{font-size:8.6pt;color:var(--muted);margin-bottom:1.5mm}
+.box ul{padding-left:4.5mm;font-size:9.3pt;line-height:1.65}
+.box ul li{margin-bottom:.6mm}
+.watch{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin-top:3mm}
+.watch div{background:var(--tint);border-radius:2mm;padding:3mm;font-size:8.6pt;line-height:1.55}
+.watch div b{display:block;color:var(--teal);font-size:9.5pt;margin-bottom:.8mm}
+.mile{position:absolute;left:16mm;right:16mm;bottom:20mm;height:32mm;background:#fff;border:0.6pt solid var(--line);border-radius:2mm;padding:3.5mm 6mm}
+.mile h4{font-size:8pt;letter-spacing:.2em;color:var(--teal);margin-bottom:3mm}
+.mile .track{display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+.mile .track::before{content:"";position:absolute;left:5%;right:5%;top:2.2mm;height:1.2pt;background:linear-gradient(90deg,var(--teal),var(--amber))}
+.mile .m{text-align:center;position:relative;padding-top:6mm}
+.mile .m::before{content:"";position:absolute;top:0.6mm;left:50%;width:3.4mm;height:3.4mm;margin-left:-1.7mm;border-radius:50%;background:#fff;border:1.4pt solid var(--teal)}
+.mile .m.f::before{background:var(--amber);border-color:var(--amber)}
+.mile .m b{display:block;font-size:14pt;font-weight:900;color:var(--navy);line-height:1.2}
+.mile .m span{font-size:8.3pt;color:var(--muted)}
+.note{font-size:7.8pt;color:var(--muted);line-height:1.6;border-top:0.6pt solid var(--line);padding-top:2.5mm}
+</style>
+</head>
+<body>
+
+<!-- ======================= 第 1 頁：封面 ======================= -->
+<section class="page">
+  <div class="cover-hero">
+    <svg class="deco" viewBox="0 0 794 635" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <pattern id="g" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="1"/></pattern>
+        <linearGradient id="wave" x1="0" x2="1"><stop offset="0" stop-color="#0F8B8D" stop-opacity="0"/><stop offset=".6" stop-color="#2fc3c4" stop-opacity=".55"/><stop offset="1" stop-color="#F2A541" stop-opacity=".9"/></linearGradient>
+      </defs>
+      <rect width="794" height="635" fill="url(#g)"/>
+      <!-- 儲能成長曲線意象（形狀依示範數據 180→2750 比例繪製） -->
+      <polyline points="420,440 510,414 600,386 690,346 794,296" fill="none" stroke="url(#wave)" stroke-width="3"/>
+      
+      <g fill="#F2A541"><circle cx="690" cy="346" r="4"/><circle cx="794" cy="296" r="5"/></g>
+      <!-- 電塔與輸電線 -->
+      <g stroke="#9fd4d5" stroke-opacity=".35" stroke-width="1.4" fill="none">
+        <path d="M640 150 L660 60 L680 150 M646 122 L674 122 M651 98 L669 98 M630 75 L690 75 M636 88 L684 88"/>
+        <path d="M730 170 L748 90 L766 170 M736 145 L760 145 M741 122 L755 122 M720 104 L776 104 M725 116 L771 116"/>
+        <path d="M630 75 Q690 100 720 104 M690 75 Q735 98 776 104 M636 88 Q700 112 725 116"/>
+      </g>
+      <!-- 電池模組 -->
+      <g transform="translate(560,210)" stroke="#F2A541" stroke-opacity=".65" fill="none" stroke-width="1.6">
+        <rect x="0" y="0" width="150" height="62" rx="6"/><rect x="150" y="20" width="9" height="22" rx="2"/>
+        <rect x="10" y="10" width="28" height="42" fill="#F2A541" fill-opacity=".55" stroke="none"/>
+        <rect x="44" y="10" width="28" height="42" fill="#F2A541" fill-opacity=".45" stroke="none"/>
+        <rect x="78" y="10" width="28" height="42" fill="#F2A541" fill-opacity=".3" stroke="none"/>
+        <rect x="112" y="10" width="28" height="42" fill="#F2A541" fill-opacity=".12" stroke="none"/>
+      </g>
+    </svg>
+    <div class="kicker"><span class="bar"></span>SPECIAL REPORT ｜ 能源轉型專題 ｜ 2026 年 12 月</div>
+    <h1 class="cover-title serif">2026 台灣<br><em>智慧電網</em>與<br>儲能發展簡報</h1>
+    <p class="cover-sub">從 180 MW 到 2,750 MW：當電池成為電網的「調頻肌肉」，下一個瓶頸已經從價格轉移到饋線、審查與市場機制。</p>
+    <div class="kpis">
+      <div class="kpi"><div class="n">2,750<small>MW</small></div><div class="l">2026 年併網儲能累計容量（預估）</div></div>
+      <div class="kpi"><div class="n">15.3<small>倍</small></div><div class="l">相較 2022 年 180 MW 的成長倍數<br>年複合成長率 97.7%</div></div>
+      <div class="kpi"><div class="n">72<small>%</small></div><div class="l">dReg 與 E-dReg 合計佔 2026 年應用比重</div></div>
+    </div>
+  </div>
+  <div class="cover-lower">
+    <div class="lead">
+      <h3>編者導讀</h3>
+      <p>過去五年，台灣併網儲能從零星示範場域，快速擴張為電網穩定的關鍵資源。依本報告示範數據，累計容量由 2022 年的 180 MW 成長至 2026 年預估的 2,750 MW，其中 2026 年單年新增約 860 MW。</p>
+      <p>成長主力仍是輔助服務市場：動態調頻備轉與增強型動態調頻合計佔七成以上。但評分結果也顯示，饋線容量與費率波動已取代電池成本，成為業者最在意的風險。本簡報整理成長軌跡、應用結構與挑戰評估，並提出三項策略建議。</p>
+    </div>
+    <div class="toc">
+      <h4>CONTENTS 目錄</h4>
+      <ol>
+        <li><span><b>01</b>成長軌跡：累計容量</span><span class="p">P.2</span></li>
+        <li><span><b>02</b>應用結構：四大場景</span><span class="p">P.2</span></li>
+        <li><span><b>03</b>挑戰評估與對照表</span><span class="p">P.3</span></li>
+        <li><span><b>04</b>三大策略建議</span><span class="p">P.4</span></li>
+        <li><span><b>05</b>觀察指標與方法說明</span><span class="p">P.4</span></li>
+      </ol>
+    </div>
+  </div>
+  <div class="mile">
+    <h4>MILESTONES 累計容量里程碑（MW）</h4>
+    <div class="track">
+      <div class="m"><b>180</b><span>2022</span></div>
+      <div class="m"><b>620</b><span>2023</span></div>
+      <div class="m"><b>1,150</b><span>2024</span></div>
+      <div class="m"><b>1,890</b><span>2025</span></div>
+      <div class="m f"><b>2,750</b><span>2026（預估）</span></div>
+    </div>
+  </div>
+  <div class="ftr"><span>2026 台灣智慧電網與儲能發展簡報 ｜ <span class="demo">本報告數據為示範用途</span></span><span class="pn">01 / 04</span></div>
+</section>
+
+<!-- ======================= 第 2 頁 ======================= -->
+<section class="page">
+  <div class="hdr"><span><b>2026 台灣智慧電網與儲能發展簡報</b>　｜　成長軌跡與應用結構</span><span class="tag">MARKET</span></div>
+  <div class="body">
+    <div class="sec-head"><div class="sec-no">01</div><h2><span class="en">GROWTH TRAJECTORY</span>四年成長逾十五倍的併網儲能</h2></div>
+    <p class="deck">併網儲能累計容量由 2022 年 180 MW 一路攀升至 2026 年預估 2,750 MW，年複合成長率約 97.7%。成長率逐年收斂，代表市場從「搶進期」走向「規模化與精耕期」。</p>
+    <div class="fig">
+      <div class="cap"><b>圖 1　台灣併網儲能累計容量（2022–2026）</b><span>單位：MW｜斜線為預估值｜紅框為年增率</span></div>
+      <img src="assets/chart_capacity.svg" alt="累計容量長條圖">
+    </div>
+    <div class="cols" style="margin-top:4.5mm">
+      <div>
+        <p class="t"><b>2023 年是爆發點。</b>容量由 180 MW 跳升至 620 MW，年增約 244%，主要反映輔助服務市場開放後首批案場集中併網。</p>
+        <p class="t"><b>2024 年後進入穩定擴張。</b>年增率依序為 85%、64%、46%，絕對增量卻持續放大：2026 年單年新增約 860 MW，是 2022 年總量的 4.8 倍。</p>
+        <div class="pull">「成長率下滑不是降溫，而是基期變大後的正常收斂；真正的訊號是每年新增量仍在擴大。」</div>
+      </div>
+      <div>
+        <div class="sec-head" style="margin-bottom:1mm"><div class="sec-no" style="font-size:22pt">02</div><h2 style="font-size:13pt"><span class="en">APPLICATION MIX</span>2026 應用結構</h2></div>
+        <div style="display:grid;grid-template-columns:36mm 1fr;gap:4mm;align-items:center">
+          <img src="assets/chart_apps.svg" style="width:36mm" alt="應用佔比環圈圖">
+          <ul class="legend">
+            <li><i style="background:#0B2540"></i><span>動態調頻備轉<small>dReg</small></span><b>38%</b></li>
+            <li><i style="background:#0F8B8D"></i><span>增強型動態調頻<small>E-dReg</small></span><b>34%</b></li>
+            <li><i style="background:#F2A541"></i><span>光儲合一<small>太陽光電＋儲能</small></span><b>19%</b></li>
+            <li><i style="background:#E4572E"></i><span>用電大戶自建<small>用戶端儲能</small></span><b>9%</b></li>
+          </ul>
+        </div>
+        <div style="font-size:8.3pt;color:var(--muted);margin:1mm 0 2.5mm">圖 2　2026 年儲能應用佔比（示範數據）</div>
+        <div class="callout">調頻類服務（dReg + E-dReg）合計 <b>72%</b>，收益高度依賴輔助服務費率；光儲合一與用戶自建合計 <b>28%</b>，是分散風險的成長型市場。</div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>資料：本報告示範數據整理 ｜ <span class="demo">本報告數據為示範用途</span></span><span class="pn">02 / 04</span></div>
+</section>
+
+<!-- ======================= 第 3 頁 ======================= -->
+<section class="page">
+  <div class="hdr"><span><b>2026 台灣智慧電網與儲能發展簡報</b>　｜　挑戰評估</span><span class="tag">RISK</span></div>
+  <div class="body">
+    <div class="sec-head"><div class="sec-no">03</div><h2><span class="en">CHALLENGE ASSESSMENT</span>瓶頸從「電池貴」轉向「電網塞」</h2></div>
+    <p class="deck">四大挑戰以 1–10 分評估嚴重程度。饋線容量瓶頸（8.8）與輔助服務費率波動（8.2）分居前兩名；曾經最受關注的電池成本僅 5.4 分，已不再是首要障礙。</p>
+    <div class="fig">
+      <div class="cap"><b>圖 3　儲能發展四大挑戰評分</b><span>紅：8.5 分以上｜橘：7–8.5 分｜綠：7 分以下</span></div>
+      <img src="assets/chart_challenges.svg" alt="四大挑戰評分橫條圖">
+    </div>
+    <div style="margin:5mm 0 2.5mm;display:flex;justify-content:space-between;align-items:baseline">
+      <b style="font-size:11pt;color:var(--navy)">表 1　四大挑戰結構化對照表</b><span style="font-size:8.3pt;color:var(--muted)">評分依示範數據；影響與因應為本報告分析</span>
+    </div>
+    <table class="cmp">
+      <thead><tr><th style="width:21%">挑戰項目</th><th style="width:9%;text-align:center">評分</th><th style="width:11%">風險等級</th><th style="width:27%">主要影響</th><th style="width:32%">建議因應方向</th></tr></thead>
+      <tbody>
+        <tr><td><b>饋線容量瓶頸</b></td><td class="score" style="color:#E4572E">8.8</td><td><span class="lv h">高</span></td><td>案場排隊併網、時程延宕；優質場址被既有案量卡位</td><td>公開饋線可用容量地圖，推動併網容量預約與分區規劃</td></tr>
+        <tr><td><b>輔助服務費率波動</b></td><td class="score" style="color:#E4572E">8.2</td><td><span class="lv m">中高</span></td><td>收益模型不確定，融資成本上升，影響投資回收期</td><td>發展中長期容量合約，搭配多市場收益堆疊</td></tr>
+        <tr><td><b>土地與消防審查</b></td><td class="score" style="color:#C9822A">7.5</td><td><span class="lv m">中</span></td><td>選址受限、審查程序長，地方溝通成本高</td><td>建立標準化消防規範與單一審查窗口</td></tr>
+        <tr><td><b>電池成本</b></td><td class="score" style="color:#0F8B8D">5.4</td><td><span class="lv l">低</span></td><td>仍影響初期資本支出，但已非決策主因</td><td>導入全生命週期成本評估與電池回收機制</td></tr>
+      </tbody>
+    </table>
+    <div class="cols" style="margin-top:5mm;gap:6mm">
+      <p class="t" style="font-size:9.4pt"><b>結構性問題優先於價格問題。</b>前三名挑戰皆屬制度與基礎設施層面，無法單靠企業降本解決，需要電網端與主管機關共同調整規則。</p>
+      <p class="t" style="font-size:9.4pt"><b>評分差距具政策意涵。</b>最高（8.8）與最低（5.4）相差 3.4 分，顯示資源應優先投入饋線擴充與市場機制設計，而非再補貼設備採購。</p>
+    </div>
+  </div>
+  <div class="ftr"><span>資料：本報告示範數據整理 ｜ <span class="demo">本報告數據為示範用途</span></span><span class="pn">03 / 04</span></div>
+</section>
+
+<!-- ======================= 第 4 頁 ======================= -->
+<section class="page">
+  <div class="hdr"><span><b>2026 台灣智慧電網與儲能發展簡報</b>　｜　策略建議</span><span class="tag">STRATEGY</span></div>
+  <div class="body">
+    <div class="sec-head"><div class="sec-no">04</div><h2><span class="en">STRATEGIC RECOMMENDATIONS</span>三大策略建議</h2></div>
+    <p class="deck">對應前述挑戰評分，我們從「電網」「市場」「場址」三個面向提出建議，目標是讓 2026 年後的成長從量的擴張，轉為質的提升。</p>
+    <div class="strat">
+      <div class="box"><div class="idx"><b>01</b><span>電網</span></div><div class="ct">
+        <h3>饋線透明化：讓容量資訊公開可查</h3>
+        <div class="why">對應挑戰：饋線容量瓶頸（8.8 分，最高）</div>
+        <ul><li>定期公布各變電所與饋線的可併網容量，降低業者盲目開發成本。</li><li>導入「併網容量預約＋履約保證」，避免卡位不建的空頭案量。</li><li>優先在高負載區域布建儲能，兼具延緩饋線升級投資的效果。</li></ul>
+      </div></div>
+      <div class="box"><div class="idx"><b>02</b><span>市場</span></div><div class="ct">
+        <h3>收益穩定化：從單一調頻走向收益堆疊</h3>
+        <div class="why">對應挑戰：輔助服務費率波動（8.2 分）；調頻類佔比 72%</div>
+        <ul><li>設計 3–5 年期容量合約，讓融資機構能評估穩定現金流。</li><li>鼓勵同一案場參與調頻、備轉與能量套利等多重市場。</li><li>擴大光儲合一（19%）與用戶自建（9%）比重，分散對單一市場依賴。</li></ul>
+      </div></div>
+      <div class="box"><div class="idx"><b>03</b><span>場址</span></div><div class="ct">
+        <h3>審查標準化：建立單一窗口與消防範本</h3>
+        <div class="why">對應挑戰：土地與消防審查（7.5 分）</div>
+        <ul><li>訂定儲能櫃間距、偵煙與滅火系統的標準設計範本，縮短審查時間。</li><li>整合地方政府、消防與電業主管機關成立單一審查窗口。</li><li>以公開演練與資訊揭露建立社區信任，降低選址阻力。</li></ul>
+      </div></div>
+    </div>
+    <div style="margin-top:5mm">
+      <b style="font-size:11pt;color:var(--navy)">05　2027 年值得追蹤的四個指標</b>
+      <div class="watch">
+        <div><b>新增容量</b>是否延續 2026 年約 860 MW 的年增規模</div>
+        <div><b>應用結構</b>調頻類佔比是否由 72% 逐步下降</div>
+        <div><b>饋線釋出</b>可併網容量公開範圍與更新頻率</div>
+        <div><b>審查時程</b>案場從申請到併網的平均天數</div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:5mm">
+      <b>方法說明：</b>本報告所有數值（累計容量、應用佔比、挑戰評分）皆為測試用示範數據並原樣使用，未經修改或校正，不代表官方統計；成長率與倍數由示範數據直接計算（2022→2026 年複合成長率 97.7%）。圖表由 Python matplotlib 程式繪製，版面以 HTML/CSS 排版並由 Chrome 輸出 PDF。
+    </div>
+  </div>
+  <div class="ftr"><span>2026 台灣智慧電網與儲能發展簡報 ｜ <span class="demo">本報告數據為示範用途</span></span><span class="pn">04 / 04</span></div>
+</section>
+
+</body>
+</html>

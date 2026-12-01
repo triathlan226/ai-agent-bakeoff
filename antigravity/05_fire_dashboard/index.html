@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIRE 財務自由規劃儀表板｜實質購買力試算</title>
+<style>
+  :root {
+    --bg: #F6F4EF;
+    --surface: #FFFFFF;
+    --surface-2: #F0ECE3;
+    --border: #E2DDD2;
+    --text: #16202A;
+    --text-muted: #5A6772;
+    --accent: #0F5132;
+    --accent-soft: #E6F2EC;
+    --gold: #C27803;
+    --gold-soft: #FEF5E6;
+    --opt: #0D9488;
+    --con: #64748B;
+    --danger: #C53030;
+    --danger-soft: #FFF5F5;
+    --grid: #E8E4DB;
+    --shadow: 0 4px 18px rgba(22, 32, 42, 0.05);
+  }
+  [data-theme="dark"] {
+    --bg: #11161B;
+    --surface: #182028;
+    --surface-2: #202A34;
+    --border: #2C3946;
+    --text: #EEF2F6;
+    --text-muted: #9AA8B6;
+    --accent: #34D399;
+    --accent-soft: rgba(52, 211, 153, 0.14);
+    --gold: #FBBF24;
+    --gold-soft: rgba(251, 191, 36, 0.14);
+    --opt: #2DD4BF;
+    --con: #94A3B8;
+    --danger: #F87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --grid: #27323E;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .app-shell {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 20px 24px 28px 24px;
+  }
+
+  /* Header Bar */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .brand-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .kicker {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .brand-wrap h1 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .btn.active {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+  }
+  [data-theme="dark"] .btn.active { color: #0B1410; }
+  .btn-export {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+  }
+  [data-theme="dark"] .btn-export { color: #0B1410; }
+
+  /* Main 2-column Workspace */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .panel-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .real-rate-pill {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Input Controls */
+  .field {
+    margin-bottom: 12px;
+  }
+  .field-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+    font-size: 13px;
+  }
+  .field-head label {
+    font-weight: 700;
+    color: var(--text);
+  }
+  .field-val {
+    font-weight: 800;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .input-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 6px;
+  }
+  .num-box {
+    width: 84px;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+
+  /* Stress Test Toggle */
+  .toggle-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .toggle-card.on {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+  }
+  .toggle-info strong {
+    display: block;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .toggle-info span {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: #9AA5B1;
+    border-radius: 24px;
+    transition: 0.2s;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  .switch input:checked + .slider { background: var(--danger); }
+  .switch input:checked + .slider::before { transform: translateX(20px); }
+
+  /* Right Side: KPIs + Chart */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.gold { border-top-color: var(--gold); }
+  .kpi-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .kpi-value {
+    font-size: 27px;
+    font-weight: 900;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .kpi-card.gold .kpi-value { color: var(--gold); }
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Chart Panel */
+  .chart-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px 14px 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .chart-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .chart-header h2 {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch {
+    width: 14px;
+    height: 3.5px;
+    border-radius: 2px;
+  }
+  .swatch.dashed {
+    border-top: 2.5px dashed var(--gold);
+    height: 0;
+  }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+  svg#fireChart {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 13px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    font-size: 12.5px;
+    min-width: 210px;
+    display: none;
+    z-index: 10;
+  }
+  .tooltip-title {
+    font-weight: 800;
+    margin-bottom: 5px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+  }
+  .tooltip-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .formula-note {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 980px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: 1fr; }
+    .app-shell { padding: 14px 14px 24px 14px; }
+    .brand-wrap h1 { font-size: 20px; }
+    .kpi-value { font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <span class="kicker">FINANCIAL INDEPENDENCE PLANNER｜實質購買力模型</span>
+      <h1>FIRE 財務自由試算儀表板</h1>
+    </div>
+    <div class="toolbar">
+      <button class="btn preset-btn" data-preset="starter">小資剛起步</button>
+      <button class="btn preset-btn active" data-preset="couple">雙薪中產</button>
+      <button class="btn preset-btn" data-preset="sprint">積極衝刺</button>
+      <button class="btn" id="themeToggle" aria-label="切換深淺色">🌙 深色模式</button>
+      <button class="btn btn-export" id="exportCsv">⬇ 匯出逐年 CSV</button>
+    </div>
+  </header>
+
+  <div class="main-grid">
+    <!-- Left Parameter Panel -->
+    <aside class="panel">
+      <div class="panel-title">
+        <span>參數設定（今日幣值）</span>
+        <span class="real-rate-pill" id="realRateBadge">實質報酬 4.90%</span>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="ageRange">目前年齡</label><span class="field-val" id="ageLabel">32 歲</span></div>
+        <div class="input-row">
+          <input type="range" id="ageRange" min="18" max="65" step="1" value="32">
+          <input type="number" class="num-box" id="ageNum" min="18" max="65" step="1" value="32">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="assetsRange">可投資資產（萬元）</label><span class="field-val" id="assetsLabel">250 萬</span></div>
+        <div class="input-row">
+          <input type="range" id="assetsRange" min="0" max="5000" step="10" value="250">
+          <input type="number" class="num-box" id="assetsNum" min="0" max="20000" step="10" value="250">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="monthlySaveRange">每月投入（萬元）</label><span class="field-val" id="monthlySaveLabel">3.5 萬</span></div>
+        <div class="input-row">
+          <input type="range" id="monthlySaveRange" min="0" max="30" step="0.5" value="3.5">
+          <input type="number" class="num-box" id="monthlySaveNum" min="0" max="100" step="0.5" value="3.5">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="nominalRange">預期名目報酬率（%）</label><span class="field-val" id="nominalLabel">7.0%</span></div>
+        <div class="input-row">
+          <input type="range" id="nominalRange" min="2" max="14" step="0.2" value="7.0">
+          <input type="number" class="num-box" id="nominalNum" min="0" max="25" step="0.1" value="7.0">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="inflationRange">預期通膨率（%）</label><span class="field-val" id="inflationLabel">2.0%</span></div>
+        <div class="input-row">
+          <input type="range" id="inflationRange" min="0" max="6" step="0.1" value="2.0">
+          <input type="number" class="num-box" id="inflationNum" min="0" max="15" step="0.1" value="2.0">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="expenseRange">退休後每月生活費（今日幣值，萬元）</label><span class="field-val" id="expenseLabel">5.0 萬</span></div>
+        <div class="input-row">
+          <input type="range" id="expenseRange" min="2" max="25" step="0.5" value="5">
+          <input type="number" class="num-box" id="expenseNum" min="1" max="100" step="0.5" value="5">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="swrRange">安全提領率 SWR（%）</label><span class="field-val" id="swrLabel">4.0%</span></div>
+        <div class="input-row">
+          <input type="range" id="swrRange" min="2.5" max="6.0" step="0.1" value="4.0">
+          <input type="number" class="num-box" id="swrNum" min="1" max="10" step="0.1" value="4.0">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <label class="toggle-card" id="stressCard">
+        <div class="toggle-info">
+          <strong>退休首年股災 −30% 壓力測試</strong>
+          <span>模擬達標隔年遭遇 −30% 回檔後持續提領 4% 的資產韌性</span>
+        </div>
+        <div class="switch">
+          <input type="checkbox" id="stressToggle">
+          <span class="slider"></span>
+        </div>
+      </label>
+    </aside>
+
+    <!-- Right KPIs & Interactive Chart -->
+    <main class="right-col">
+      <div class="kpi-row">
+        <div class="kpi-card gold">
+          <div class="kpi-label">FIRE 目標金額（今日幣值）</div>
+          <div class="kpi-value" id="kpiTarget">1,500 萬</div>
+          <div class="kpi-sub" id="kpiTargetSub">年生活費 60 萬 ÷ 提領率 4.0%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">預計達成年齡與剩餘年數</div>
+          <div class="kpi-value" id="kpiAge">--</div>
+          <div class="kpi-sub" id="kpiAgeSub">以基準實質報酬率複利推估</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiRetireLabel">退休時預估資產（今日幣值）</div>
+          <div class="kpi-value" id="kpiRetireAsset">--</div>
+          <div class="kpi-sub" id="kpiRetireSub">含通膨折現後的實質購買力</div>
+        </div>
+      </div>
+
+      <section class="chart-panel">
+        <div class="chart-header">
+          <h2>40 年實質資產成長軌跡（保守 −2% / 基準 / 樂觀 +2%）</h2>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background: var(--opt);"></span>樂觀 (+2%)</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--accent);"></span>基準情境</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--con);"></span>保守 (−2%)</span>
+            <span class="legend-item"><span class="swatch dashed"></span>FIRE 目標線</span>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <svg id="fireChart" viewBox="0 0 880 410" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="tooltip" id="chartTooltip"></div>
+        </div>
+
+        <div class="formula-note">
+          <span>公式：實質報酬率 = (1 + 名目報酬率) ÷ (1 + 通膨率) − 1 ｜ FIRE 目標 = 每月生活費 × 12 ÷ 提領率</span>
+          <span id="stressStatusNote">提示：將滑鼠移至圖表上可檢視逐年明細</span>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+(function() {
+  const PRESETS = {
+    starter: { age: 25, assets: 60, monthlySave: 2.0, nominal: 7.0, inflation: 2.0, expense: 4.0, swr: 4.0 },
+    couple:  { age: 32, assets: 250, monthlySave: 3.5, nominal: 7.0, inflation: 2.0, expense: 5.0, swr: 4.0 },
+    sprint:  { age: 35, assets: 600, monthlySave: 8.0, nominal: 7.5, inflation: 2.0, expense: 6.0, swr: 4.0 },
+  };
+
+  const controls = {
+    age: ["ageRange", "ageNum"],
+    assets: ["assetsRange", "assetsNum"],
+    monthlySave: ["monthlySaveRange", "monthlySaveNum"],
+    nominal: ["nominalRange", "nominalNum"],
+    inflation: ["inflationRange", "inflationNum"],
+    expense: ["expenseRange", "expenseNum"],
+    swr: ["swrRange", "swrNum"],
+  };
+
+  const el = (id) => document.getElementById(id);
+  let lastRows = [];
+
+  function fmtWan(val) {
+    if (!isFinite(val)) return "--";
+    const rounded = Math.round(val);
+    return rounded.toLocaleString("en-US") + " 萬";
+  }
+
+  function getParams() {
+    return {
+      age: parseFloat(el("ageNum").value) || 32,
+      assets: parseFloat(el("assetsNum").value) || 0,
+      monthlySave: parseFloat(el("monthlySaveNum").value) || 0,
+      nominal: (parseFloat(el("nominalNum").value) || 0) / 100,
+      inflation: (parseFloat(el("inflationNum").value) || 0) / 100,
+      expense: parseFloat(el("expenseNum").value) || 0,
+      swr: (parseFloat(el("swrNum").value) || 4) / 100,
+      stress: el("stressToggle").checked,
+    };
+  }
+
+  function simulateScenario(p, nomRate, fireTarget) {
+    const realAnnual = (1 + nomRate) / (1 + p.inflation) - 1;
+    const monthlyRate = Math.pow(1 + realAnnual, 1 / 12) - 1;
+    const annualSpend = p.expense * 12;
+
+    let bal = p.assets;
+    let fireYear = bal >= fireTarget ? 0 : null;
+    let fireAsset = bal >= fireTarget ? bal : null;
+    let shockApplied = false;
+    const series = [bal];
+
+    for (let y = 1; y <= 40; y++) {
+      if (p.stress && fireYear !== null && !shockApplied) {
+        // Retire at FIRE year -> crash -30% at start of first retirement year, then withdraw SWR
+        bal = Math.max(0, bal * 0.70 - annualSpend);
+        shockApplied = true;
+      } else if (p.stress && fireYear !== null && shockApplied) {
+        // Post-FIRE drawdown phase under stress test
+        for (let m = 0; m < 12; m++) {
+          bal = Math.max(0, bal * (1 + monthlyRate) - p.expense);
+        }
+      } else {
+        for (let m = 0; m < 12; m++) {
+          bal = bal * (1 + monthlyRate) + p.monthlySave;
+        }
+        if (fireYear === null && bal >= fireTarget) {
+          fireYear = y;
+          fireAsset = bal;
+        }
+      }
+      series.push(bal);
+    }
+    return { series, realAnnual, fireYear, fireAsset };
+  }
+
+  function updateLabels(p) {
+    el("ageLabel").textContent = `${p.age} 歲`;
+    el("assetsLabel").textContent = `${p.assets.toLocaleString("en-US")} 萬`;
+    el("monthlySaveLabel").textContent = `${p.monthlySave.toFixed(1)} 萬`;
+    el("nominalLabel").textContent = `${(p.nominal * 100).toFixed(1)}%`;
+    el("inflationLabel").textContent = `${(p.inflation * 100).toFixed(1)}%`;
+    el("expenseLabel").textContent = `${p.expense.toFixed(1)} 萬`;
+    el("swrLabel").textContent = `${(p.swr * 100).toFixed(1)}%`;
+  }
+
+  function renderChart(rows, fireTarget, baseFireYear, stressOn) {
+    const svg = el("fireChart");
+    const W = 880, H = 410;
+    const pad = { top: 24, right: 48, bottom: 42, left: 74 };
+    const cw = W - pad.left - pad.right;
+    const ch = H - pad.top - pad.bottom;
+
+    const maxVal = Math.max(
+      fireTarget * 1.25,
+      ...rows.map(r => r.opt),
+      1000
+    );
+    const yMax = Math.ceil(maxVal / 500) * 500;
+    const xPos = (y) => pad.left + (y / 40) * cw;
+    const yPos = (v) => pad.top + ch - (Math.max(0, v) / yMax) * ch;
+
+    const pathFrom = (key) => rows.map((r, i) => `${i === 0 ? "M" : "L"}${xPos(r.year).toFixed(1)},${yPos(r[key]).toFixed(1)}`).join(" ");
+    const bandPath =
+      rows.map((r, i) => `${i === 0 ? "M" : "L"}${xPos(r.year).toFixed(1)},${yPos(r.opt).toFixed(1)}`).join(" ") +
+      " " +
+      [...rows].reverse().map(r => `L${xPos(r.year).toFixed(1)},${yPos(r.con).toFixed(1)}`).join(" ") +
+      " Z";
+
+    let gridSvg = "";
+    const yTicks = 5;
+    for (let i = 0; i <= yTicks; i++) {
+      const val = (yMax / yTicks) * i;
+      const py = yPos(val);
+      gridSvg += `<line x1="${pad.left}" y1="${py}" x2="${W - pad.right}" y2="${py}" stroke="var(--grid)" stroke-width="1"/>`;
+      gridSvg += `<text x="${pad.left - 10}" y="${py + 4}" text-anchor="end" font-size="11.5" fill="var(--text-muted)">${val.toLocaleString("en-US")}萬</text>`;
+    }
+    for (let yr = 0; yr <= 40; yr += 5) {
+      const px = xPos(yr);
+      const ageAtYr = rows[yr].age;
+      gridSvg += `<line x1="${px}" y1="${pad.top}" x2="${px}" y2="${H - pad.bottom}" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 3"/>`;
+      gridSvg += `<text x="${px}" y="${H - 18}" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">第${yr}年 (${ageAtYr}歲)</text>`;
+    }
+
+    const fireY = yPos(fireTarget);
+    const fireLine = (fireTarget <= yMax)
+      ? `<line x1="${pad.left}" y1="${fireY}" x2="${W - pad.right}" y2="${fireY}" stroke="var(--gold)" stroke-width="2.2" stroke-dasharray="7 5"/>
+         <rect x="${pad.left + 8}" y="${fireY - 22}" width="150" height="20" rx="4" fill="var(--gold-soft)"/>
+         <text x="${pad.left + 15}" y="${fireY - 8}" font-size="11.5" font-weight="800" fill="var(--gold)">FIRE 目標 ${fmtWan(fireTarget)}</text>`
+      : "";
+
+    let fireMarker = "";
+    if (baseFireYear !== null && baseFireYear <= 40) {
+      const mx = xPos(baseFireYear);
+      const my = yPos(rows[baseFireYear].base);
+      const lbl = `${rows[baseFireYear].age} 歲達標${stressOn ? "（隔年股災 -30%）" : ""}`;
+      const lblW = stressOn ? 186 : 86;
+      const lx = Math.min(mx + 10, W - pad.right - lblW);
+      const ly = Math.min(my + 22, H - pad.bottom - 10);
+      fireMarker = `
+        <circle cx="${mx}" cy="${my}" r="5.5" fill="var(--gold)" stroke="var(--surface)" stroke-width="2"/>
+        <rect x="${lx - 5}" y="${ly - 14}" width="${lblW}" height="19" rx="4" fill="var(--surface)" opacity="0.92"/>
+        <text x="${lx}" y="${ly}" font-size="11.5" font-weight="800" fill="var(--gold)">${lbl}</text>
+      `;
+    }
+
+    svg.innerHTML = `
+      ${gridSvg}
+      <path d="${bandPath}" fill="var(--accent)" opacity="0.11"/>
+      <path d="${pathFrom("con")}" fill="none" stroke="var(--con)" stroke-width="2" stroke-dasharray="4 3"/>
+      <path d="${pathFrom("opt")}" fill="none" stroke="var(--opt)" stroke-width="2.2"/>
+      <path d="${pathFrom("base")}" fill="none" stroke="var(--accent)" stroke-width="3.2"/>
+      ${fireLine}
+      ${fireMarker}
+      <line id="hoverLine" x1="0" y1="${pad.top}" x2="0" y2="${H - pad.bottom}" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="3 3" visibility="hidden"/>
+      <circle id="hoverDot" cx="0" cy="0" r="5" fill="var(--accent)" stroke="#fff" stroke-width="2" visibility="hidden"/>
+      <rect id="hitArea" x="${pad.left}" y="${pad.top}" width="${cw}" height="${ch}" fill="transparent" style="cursor: crosshair;"/>
+    `;
+
+    const hitArea = el("hitArea");
+    const hoverLine = el("hoverLine");
+    const hoverDot = el("hoverDot");
+    const tip = el("chartTooltip");
+
+    function showAtClientX(clientX) {
+      const rect = svg.getBoundingClientRect();
+      const svgX = ((clientX - rect.left) / rect.width) * W;
+      const yr = Math.max(0, Math.min(40, Math.round(((svgX - pad.left) / cw) * 40)));
+      const row = rows[yr];
+      const px = xPos(yr);
+      const py = yPos(row.base);
+
+      hoverLine.setAttribute("x1", px);
+      hoverLine.setAttribute("x2", px);
+      hoverLine.setAttribute("visibility", "visible");
+      hoverDot.setAttribute("cx", px);
+      hoverDot.setAttribute("cy", py);
+      hoverDot.setAttribute("visibility", "visible");
+
+      tip.innerHTML = `
+        <div class="tooltip-title">第 ${row.year} 年（${row.age} 歲）</div>
+        <div class="tooltip-row"><span>樂觀 (+2%)：</span><strong style="color:var(--opt)">${fmtWan(row.opt)}</strong></div>
+        <div class="tooltip-row"><span>基準情境：</span><strong style="color:var(--accent)">${fmtWan(row.base)}</strong></div>
+        <div class="tooltip-row"><span>保守 (−2%)：</span><strong style="color:var(--con)">${fmtWan(row.con)}</strong></div>
+        <div class="tooltip-row" style="margin-top:4px;padding-top:4px;border-top:1px dashed var(--border);"><span>FIRE 目標：</span><strong>${fmtWan(fireTarget)}</strong></div>
+      `;
+      tip.style.display = "block";
+      const leftPx = ((px / W) * rect.width);
+      tip.style.left = (leftPx > rect.width * 0.62 ? leftPx - 225 : leftPx + 14) + "px";
+      tip.style.top = "18px";
+    }
+
+    hitArea.addEventListener("mousemove", (e) => showAtClientX(e.clientX));
+    hitArea.addEventListener("touchmove", (e) => {
+      if (e.touches[0]) showAtClientX(e.touches[0].clientX);
+    }, { passive: true });
+    hitArea.addEventListener("mouseleave", () => {
+      hoverLine.setAttribute("visibility", "hidden");
+      hoverDot.setAttribute("visibility", "hidden");
+      tip.style.display = "none";
+    });
+  }
+
+  function recalc() {
+    const p = getParams();
+    updateLabels(p);
+
+    const realRate = (1 + p.nominal) / (1 + p.inflation) - 1;
+    const fireTarget = (p.expense * 12) / p.swr;
+
+    el("realRateBadge").textContent = `實質報酬 ${(realRate * 100).toFixed(2)}%`;
+    el("kpiTarget").textContent = fmtWan(fireTarget);
+    el("kpiTargetSub").textContent = `年生活費 ${(p.expense * 12).toFixed(0)} 萬 ÷ 提領率 ${(p.swr * 100).toFixed(1)}%`;
+
+    const baseSim = simulateScenario(p, p.nominal, fireTarget);
+    const conSim  = simulateScenario(p, Math.max(-0.05, p.nominal - 0.02), fireTarget);
+    const optSim  = simulateScenario(p, p.nominal + 0.02, fireTarget);
+
+    if (baseSim.fireYear !== null) {
+      const targetAge = p.age + baseSim.fireYear;
+      el("kpiAge").textContent = `${targetAge} 歲（剩 ${baseSim.fireYear} 年）`;
+      el("kpiAgeSub").textContent = baseSim.fireYear === 0 ? "目前已達成 FIRE 目標門檻" : `預計於西元 ${2026 + baseSim.fireYear} 年達標`;
+      el("kpiRetireLabel").textContent = p.stress ? "壓力測試第 40 年餘額" : `達標時資產（${targetAge} 歲）`;
+      const showVal = p.stress ? baseSim.series[40] : baseSim.fireAsset;
+      el("kpiRetireAsset").textContent = fmtWan(showVal);
+      el("kpiRetireSub").textContent = p.stress
+        ? (baseSim.series[40] > 0 ? "歷經首年 −30% 股災仍維持正資產" : "壓力測試下資產於 40 年內耗盡，建議調降提領率")
+        : `40 年後（${p.age + 40} 歲）續累積至 ${fmtWan(baseSim.series[40])}`;
+    } else {
+      el("kpiAge").textContent = "40 年內未達標";
+      el("kpiAgeSub").textContent = "建議提高每月投入或調整生活費目標";
+      el("kpiRetireLabel").textContent = `第 40 年資產（${p.age + 40} 歲）`;
+      el("kpiRetireAsset").textContent = fmtWan(baseSim.series[40]);
+      el("kpiRetireSub").textContent = `距離 FIRE 目標尚差 ${fmtWan(Math.max(0, fireTarget - baseSim.series[40]))}`;
+    }
+
+    el("stressCard").classList.toggle("on", p.stress);
+    el("stressStatusNote").textContent = p.stress
+      ? "⚠ 壓力測試啟動中：達標隔年模擬 −30% 股災並開始 4% 提領"
+      : "提示：將滑鼠移至圖表上可檢視逐年明細";
+
+    lastRows = [];
+    for (let y = 0; y <= 40; y++) {
+      lastRows.push({
+        year: y,
+        age: p.age + y,
+        con: conSim.series[y],
+        base: baseSim.series[y],
+        opt: optSim.series[y],
+        target: fireTarget,
+      });
+    }
+
+    renderChart(lastRows, fireTarget, baseSim.fireYear, p.stress);
+    window.__fireState = { realRate, fireTarget, baseFireYear: baseSim.fireYear, rows: lastRows };
+  }
+
+  // Sync range & number inputs
+  Object.values(controls).forEach(([rId, nId]) => {
+    const r = el(rId), n = el(nId);
+    r.addEventListener("input", () => {
+      n.value = r.value;
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      recalc();
+    });
+    n.addEventListener("input", () => {
+      r.value = n.value;
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      recalc();
+    });
+  });
+
+  // Presets
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const cfg = PRESETS[btn.dataset.preset];
+      if (!cfg) return;
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      Object.entries(cfg).forEach(([k, v]) => {
+        const [rId, nId] = controls[k];
+        el(rId).value = v;
+        el(nId).value = v;
+      });
+      recalc();
+    });
+  });
+
+  el("stressToggle").addEventListener("change", recalc);
+
+  el("themeToggle").addEventListener("click", () => {
+    const root = document.documentElement;
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    el("themeToggle").textContent = next === "dark" ? "☀️ 淺色模式" : "🌙 深色模式";
+  });
+
+  el("exportCsv").addEventListener("click", () => {
+    const header = ["年次", "年齡", "保守情境_萬元", "基準情境_萬元", "樂觀情境_萬元", "FIRE目標_萬元"];
+    const lines = [header.join(",")];
+    lastRows.forEach(r => {
+      lines.push([r.year, r.age, r.con.toFixed(1), r.base.toFixed(1), r.opt.toFixed(1), r.target.toFixed(1)].join(","));
+    });
+    const csvContent = "\uFEFF" + lines.join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "fire_projection_40y.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  recalc();
+})();
+</script>
+</body>
+</html>

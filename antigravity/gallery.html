@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多媒體與全端自主開發成果展示廊｜Gallery</title>
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --surface: #FFFFFF;
+    --border: #E2DDD2;
+    --ink: #15222E;
+    --muted: #5A6772;
+    --accent: #0F5132;
+    --accent-soft: #E6F2EC;
+    --gold: #C27803;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  header {
+    background: #10242A;
+    color: #F8FAFC;
+    padding: 36px 28px 30px 28px;
+    border-bottom: 4px solid #D9822B;
+  }
+  .header-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 18px;
+  }
+  .kicker {
+    display: inline-block;
+    background: #D9822B;
+    color: #10242A;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    letter-spacing: 0.8px;
+  }
+  header h1 {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+  }
+  header p {
+    color: #CBD5E1;
+    font-size: 14.5px;
+    margin-top: 6px;
+  }
+  .header-links {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .pill-link {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 8px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .pill-link:hover { background: rgba(255, 255, 255, 0.22); }
+
+  main {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 28px 24px 56px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: 0 4px 20px rgba(21, 34, 46, 0.05);
+  }
+  .task-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .task-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .task-num {
+    background: #10242A;
+    color: #FBBF24;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 4px 11px;
+    border-radius: 7px;
+  }
+  .task-head h2 {
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .status-badge {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .task-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-open {
+    background: var(--accent);
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 8px;
+  }
+  .btn-open.secondary {
+    background: #F4F1EA;
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+  .btn-open:hover { opacity: 0.9; }
+
+  .task-desc {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+  .preview-item {
+    background: #FAF8F4;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: zoom-in;
+    transition: transform 0.15s ease;
+  }
+  .preview-item:hover { transform: translateY(-2px); }
+  .preview-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    background: #ECE9E0;
+  }
+  .preview-item.tall img {
+    max-height: 520px;
+    object-fit: contain;
+    background: #1A222D;
+  }
+  .preview-cap {
+    padding: 8px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    border-top: 1px solid var(--border);
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 16, 24, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    z-index: 999;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 94vw;
+    max-height: 92vh;
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <span class="kicker">AUTONOMOUS EXECUTION SHOWCASE｜8 項獨立成果總覽</span>
+      <h1>全端與多媒體開發代理作品展示廊</h1>
+      <p>繁體中文全自動執行產出：涵蓋雜誌級 PDF、原生 PPTX、手寫 SVG、9:16 圖卡、FIRE 儀表板、3D 體素沙盒、手寫剛體物理引擎與幾何動畫短片。</p>
+    </div>
+    <div class="header-links">
+      <a class="pill-link" href="./SUMMARY.md" target="_blank">📄 檢視 SUMMARY.md</a>
+      <a class="pill-link" href="./RUN_LOG.md" target="_blank">⏱ 檢視 RUN_LOG.md</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Task 1 -->
+  <section class="task-card">
+    <div class="task-head">
+      <div class="task-title-wrap">
+        <span class="task-num">任務 1</span>
+        <h2>PDF 深度報告｜2026 台灣智慧電網與儲能發展簡報</h2>
+        <span class="status-badge">✅ 4 頁 A4 · 200 DPI 預覽</span>
+      </div>
+      <div class="task-actions">
+        <a class="btn-open" href="./01_pdf_report/report.pdf" target="_blank">開啟 report.pdf</a>
+        <a class="btn-open secondary" href="./01_pdf_report/report.html" target="_blank">檢視 HTML 原稿</a>
+      </div>
+    </div>
+    <p class="task-desc">採用 Matplotlib 300 DPI 繪製 3 張電力數據圖表搭配 Playwright Chromium 雜誌雙欄排版，包含完整示範數據對照表、三大策略建議摘要框與頁尾示範註記。</p>
+    <div class="preview-grid" style="grid-template-columns: repeat(4, 1fr);">
+      <div class="preview-item"><img src="./01_pdf_report/preview_page_1.png" alt="第 1 頁"><div class="preview-cap">第 1 頁：封面與摘要導讀</div></div>
+      <div class="preview-item"><img src="./01_pdf_report/preview_page_2.png" alt="第 2 頁"><div class="preview-cap">第 2 頁：容量成長與佔比圖</div></div>
+      <div class="preview-item"><img src="./01_pdf_report/preview_page_3.png" alt="第 3 頁"><div class="preview-cap">第 3 頁：對照表與挑戰評分</div></div>
+      <div class="preview-item"><img src="./01_pdf_report/preview_page_4.png" alt="第 4 頁"><div class="preview-cap">第 4 頁：三大策略建議</div></div>
+    </div>
+  </section>
+
+  <!-- Task 2 -->
+  <section class="task-card">
+    <div class="task-head">
+      <div class="task-title-wrap">
+        <span class="task-num">任務 2</span>
+        <h2>募資簡報 PPTX｜稻翼科技 AeroRice Pre-A 簡報</h2>
+        <span class="status-badge">✅ 6 頁全原生物件 · 16:9</span>
+      </div>
+      <div class="task-actions">
+        <a class="btn-open" href="./02_pptx_deck/deck.pptx" target="_blank">下載／開啟 deck.pptx</a>
+      </div>
+    </div>
+    <p class="task-desc">以 python-pptx 建立全可編輯原生形狀、箭頭流程圖、對照表格、直條圖與環圈圖，並透過本機 Microsoft PowerPoint COM 匯出 1920×1080 逐頁預覽圖。</p>
+    <div class="preview-grid" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="preview-item"><img src="./02_pptx_deck/preview_slide_1.png" alt="Slide 1"><div class="preview-cap">P1：稻翼科技封面</div></div>
+      <div class="preview-item"><img src="./02_pptx_deck/preview_slide_2.png" alt="Slide 2"><div class="preview-cap">P2：台灣農業三大痛點</div></div>
+      <div class="preview-item"><img src="./02_pptx_deck/preview_slide_3.png" alt="Slide 3"><div class="preview-cap">P3：四步驟原生流程圖</div></div>
+      <div class="preview-item"><img src="./02_pptx_deck/preview_slide_4.png" alt="Slide 4"><div class="preview-cap">P4：商業模式原生對照表</div></div>
+      <div class="preview-item"><img src="./02_pptx_deck/preview_slide_5.png" alt="Slide 5"><div class="preview-cap">P5：三年營收預測原生圖表</div></div>
+      <div class="preview-item"><img src="./02_pptx_deck/preview_slide_6.png" alt="Slide 6"><div class="preview-cap">P6：6,000 萬募資用途與聯絡</div></div>
+    </div>
+  </section>
+
+  <!-- Task 3 -->
+  <section class="task-card">
+    <div class="task-head">
+      <div class="task-title-wrap">
+        <span class="task-num">任務 3</span>
+        <h2>純手寫 SVG 插畫｜夕陽台北街頭踩單車的台灣黑熊</h2>
+        <span class="status-badge">✅ 1200×800 純向量 · 兩輪修訂</span>
+      </div>
+      <div class="task-actions">
+        <a class="btn-open" href="./03_svg_art/bear_bike.svg" target="_blank">開啟 bear_bike.svg</a>
+      </div>
+    </div>
+    <p class="task-desc">純手寫語意分層 SVG（sky / taipei101 / street / bike / bubble-tea / bear），無任何外部圖片或 base64；保留初版 <code>preview_v1.png</code> 與修正手把、踏板、V 字標後的定稿 <code>preview.png</code>。</p>
+    <div class="preview-grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="preview-item"><img src="./03_svg_art/preview.png" alt="定稿 preview.png"><div class="preview-cap">定稿版本 preview.png（修正胸前 V 字與握把踏板貼合）</div></div>
+      <div class="preview-item"><img src="./03_svg_art/preview_v1.png" alt="初版 preview_v1.png"><div class="preview-cap">修訂前初版 preview_v1.png</div></div>
+    </div>
+  </section>
+
+  <!-- Task 4 -->
+  <section class="task-card">
+    <div class="task-head">
+      <div class="task-title-wrap">
+        <span class="task-num">任務 4</span>
+        <h2>9:16 社群資訊圖卡｜為什麼 AI 資料中心這麼耗電？</h2>
+        <span class="status-badge">✅ 1080×1920 · 內文 ≥28px</span>
+      </div>
+      <div class="task-actions">
+        <a class="btn-open" href="./04_infographic/infographic_9x16.png" target="_blank">開啟 infographic_9x16.png</a>
+        <a class="btn-open secondary" href="./04_infographic/infographic.html" target="_blank">檢視 HTML 原稿</a>
+      </div>
+    </div>
+    <p class="task-desc">包含 10 倍焦點數字、10 kW 氣冷 vs. 120+ kW 液冷機櫃視覺化對比、三大吃電元兇與底部三句白話總結，全程通過 DOM 防重疊與溢位檢核。</p>
+    <div class="preview-grid" style="grid-template-columns: minmax(260px, 420px);">
+      <div class="preview-item tall"><img src="./04_infographic/infographic_9x16.png" alt="9:16 圖卡"><div class="preview-cap">infographic_9x16.png（1080×1920）</div></div>
+    </div>
+  </section>
+
+  <!-- Task 5 -->
+  <section class="task-card">
+    <div class="task-head">
+      <div class="task-title-wrap">
+        <span class="task-num">任務 5</span>
+        <h2>FIRE 財務自由儀表板｜實質購買力 40 年互動試算</h2>
+        <span class="status-badge">✅ 驗算 1,500 萬通過 · 雙裝置適配</span>
+      </div>
+      <div class="task-actions">
+        <a class="btn-open" href="./05_fire_dashboard/index.html" target="_blank">立即開啟儀表板</a>
+      </div>
+    </div>
+    <p class="task-desc">單檔免建置 Web App，支援實質報酬率、5 萬 / 4% → 1,500 萬基準驗算、40 年三情境曲線 Hover 明細、3 種預設情境、首年股災 −30% 壓力測試、深淺色與逐年 CSV 匯出。</p>
+    <div class="preview-grid" style="grid-template-columns: 1.8fr 0.7fr;">
+      <div class="preview-item"><img src="./05_fire_dashboard/preview_desktop.png" alt="桌面版 1440x900"><div class="preview-cap">桌面版預覽 preview_desktop.png（1440×900）</div></div>
+      <div class="preview-item tall"><img src="./05_fire_dashboard/preview_mobile.png" alt="手機版 390x844"><div class="preview-cap">手機版預覽 preview_mobile.png（390×844）</div></div>
+    </div>
+  </section>
+
+  <!-- Task 6 -->
+  <section class="task-card">
+    <div class="task-head">
+      <div class="task-title-wrap">
+        <span class="task-num">任務 6</span>
+        <h2>3D 體素沙盒｜40×40 島嶼、建造與日夜切換</h2>
+        <span class="status-badge">✅ Three.js 0.149.0 · Console 0 錯誤</span>
+      </div>
+      <div class="task-actions">
+        <a class="btn-open" href="./06_3d_voxel/voxel_game.html" target="_blank">開啟 3D 體素沙盒</a>
+      </div>
+    </div>
+    <p class="task-desc">程序化生成 40×40 島嶼地形、水面與 7 棵體素樹，含第一人稱碰撞、Raycasting 立體選取外框、5 種材質快捷欄（1–5）、日夜切換、FPS／座標與 Web Audio 敲擊放置音效。</p>
+    <div class="preview-grid" style="grid-template-columns: minmax(320px, 760px);">
+      <div class="preview-item"><img src="./06_3d_voxel/preview.png" alt="3D 體素沙盒預覽"><div class="preview-cap">preview.png（含快捷欄與黃色立體選取外框）</div></div>
+    </div>
+  </section>
+
+  <!-- Task 7 -->
+  <section class="task-card">
+    <div class="task-head">
+      <div class="task-title-wrap">
+        <span class="task-num">任務 7</span>
+        <h2>手寫物理動畫｜旋轉正七邊形 12 球剛體模擬</h2>
+        <span class="status-badge">✅ 無物理引擎 · 20 秒自測 0 穿牆</span>
+      </div>
+      <div class="task-actions">
+        <a class="btn-open" href="./07_physics_sim/heptagon_physics.html" target="_blank">開啟物理模擬</a>
+        <a class="btn-open secondary" href="./07_physics_sim/heptagon_physics.html?test=1" target="_blank">執行 ?test=1 自測</a>
+      </div>
+    </div>
+    <p class="task-desc">100% 原生 JS 實作 10× 子步進、切線牆速與摩擦傳遞、2D 球體彈性碰撞分離、即時總動能波形圖與軌跡殘影；<code>?test=1</code> 最高轉速 20 秒實測穿牆 0 次、最大重疊 0.009 px。</p>
+    <div class="preview-grid" style="grid-template-columns: minmax(320px, 760px);">
+      <div class="preview-item"><img src="./07_physics_sim/preview.png" alt="七邊形物理模擬"><div class="preview-cap">preview.png（含 1–12 彩球軌跡殘影與系統總動能波形圖）</div></div>
+    </div>
+  </section>
+
+  <!-- Task 8 -->
+  <section class="task-card">
+    <div class="task-head">
+      <div class="task-title-wrap">
+        <span class="task-num">任務 8</span>
+        <h2>20 秒畢氏定理動畫短片｜a² + b² = c² 切拼證明</h2>
+        <span class="status-badge">✅ 1920×1080 · 30fps · H.264/AAC</span>
+      </div>
+      <div class="task-actions">
+        <a class="btn-open" href="./08_explainer_video/pythagorean.mp4" target="_blank">播放 pythagorean.mp4</a>
+      </div>
+    </div>
+    <p class="task-desc">以 a=3、b=4、c=5 呈現平滑平移切拼證明，燒入繁體中文字幕並程式合成五聲音階和弦與節拍提示音，由 FFmpeg 抽取 12 格拼成 4×3 分鏡檢查圖。</p>
+    <div class="preview-grid" style="grid-template-columns: minmax(320px, 860px);">
+      <div class="preview-item"><img src="./08_explainer_video/storyboard.png" alt="4x3 分鏡檢查圖"><div class="preview-cap">storyboard.png（12 格平均抽幀 4×3 分鏡總覽）</div></div>
+    </div>
+  </section>
+</main>
+
+<div class="lightbox" id="lightbox"><img id="lbImg" alt="預覽放大"></div>
+
+<script>
+  const lb = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lbImg");
+  document.querySelectorAll(".preview-item img").forEach(img => {
+    img.addEventListener("click", () => {
+      lbImg.src = img.src;
+      lb.classList.add("open");
+    });
+  });
+  lb.addEventListener("click", () => lb.classList.remove("open"));
+</script>
+</body>
+</html>

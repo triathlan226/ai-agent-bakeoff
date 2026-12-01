@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>AI 資料中心耗電圖卡</title>
+<style>
+:root{
+  --bg:#0F1318; --panel:#171D24; --panel2:#1D242C; --line:#2A333D;
+  --ink:#F3EEE6; --soft:#B9B2A6; --dim:#857E73;
+  --copper:#E8833A; --amber:#F4B860; --ice:#86D3E3; --ice2:#3E9DB3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;background:var(--bg)}
+body{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.card{position:relative;width:1080px;height:1920px;overflow:hidden;padding:50px 72px 0;
+  background:radial-gradient(900px 600px at 100% 0%,rgba(232,131,58,.16),transparent 60%),radial-gradient(800px 700px at 0% 70%,rgba(134,211,227,.08),transparent 60%),var(--bg)}
+.grain{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:54px 54px;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:center;position:relative}
+.pill{font-size:28px;font-weight:700;letter-spacing:.12em;color:var(--bg);background:var(--amber);padding:8px 22px;border-radius:40px}
+.issue{font-size:28px;color:var(--dim);letter-spacing:.08em}
+h1{position:relative;margin-top:24px;font-size:72px;line-height:1.14;font-weight:900;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--copper)}
+/* 焦點數字 */
+.hero{position:relative;margin-top:28px;display:grid;grid-template-columns:300px 1fr;gap:30px;align-items:center;background:linear-gradient(135deg,#1E252D,#161B21);border:1px solid var(--line);border-radius:28px;padding:20px 36px}
+.big{font-size:164px;font-weight:900;line-height:.9;color:var(--amber);letter-spacing:-.04em;font-family:"Noto Sans TC",sans-serif}
+.big small{font-size:88px;margin-left:4px}
+.hero p{font-size:34px;line-height:1.5;font-weight:700}
+.hero p span{color:var(--amber)}
+.dots{margin-top:14px;display:grid;grid-template-columns:120px 1fr;row-gap:12px;align-items:center;font-size:28px;color:var(--soft)}
+.dots .row{display:flex;gap:7px}
+.dots i{width:28px;height:28px;border-radius:7px;background:var(--ice2);display:block}
+.dots .ai i{background:var(--copper)}
+/* 區塊標題 */
+.sec{position:relative;margin-top:30px;display:flex;align-items:baseline;gap:20px}
+.sec b{font-size:30px;color:var(--copper);font-weight:900;letter-spacing:.1em}
+.sec h2{font-size:46px;font-weight:900}
+/* 機櫃對比 */
+.racks{position:relative;margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.rack{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:24px 26px 22px;display:grid;grid-template-columns:96px 1fr;gap:22px;align-items:center}
+.rack svg{display:block}
+.rack .lab{font-size:30px;color:var(--soft);font-weight:700;line-height:1.35}
+.rack .kw{font-size:70px;font-weight:900;line-height:1;margin-top:8px;white-space:nowrap}
+.rack .kw small{font-size:32px;margin-left:6px;color:var(--soft)}
+.rack.ai .kw{color:var(--ice)}
+.rack .meter{margin-top:14px;height:22px;border-radius:12px;background:#0B0E12;overflow:hidden}
+.rack .meter span{display:block;height:100%;border-radius:12px}
+.rack .tag{margin-top:10px;font-size:28px;color:var(--dim)}
+.ratio{position:relative;margin-top:20px;font-size:32px;font-weight:700;color:var(--soft);text-align:center}
+.ratio b{color:var(--ice);font-size:40px}
+/* 三大原因 */
+.reasons{position:relative;margin-top:18px;display:grid;gap:14px}
+.reason{display:grid;grid-template-columns:96px 1fr;gap:26px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:15px 30px}
+.ico{width:96px;height:96px;border-radius:24px;background:var(--panel2);display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+.reason h3{font-size:38px;font-weight:900;line-height:1.25}
+.reason h3 span{color:var(--copper);margin-right:12px}
+.reason p{font-size:29px;color:var(--soft);line-height:1.4;margin-top:4px;white-space:nowrap}
+/* 總結 */
+.sum{position:relative;margin-top:26px;background:var(--ink);color:#15191E;border-radius:28px;padding:24px 36px 18px}
+.sum h4{font-size:30px;letter-spacing:.14em;color:#9A5A25;margin-bottom:4px;font-weight:900}
+.sum ol{list-style:none;counter-reset:n}
+.sum li{counter-increment:n;font-size:31px;font-weight:700;line-height:1.4;padding:7px 0 7px 56px;position:relative;white-space:nowrap}
+.sum li+li{border-top:2px dashed #D9D1C4}
+.sum li::before{content:counter(n);position:absolute;left:0;top:9px;width:40px;height:40px;border-radius:50%;background:#15191E;color:var(--amber);font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.foot{position:absolute;left:72px;right:72px;bottom:30px;display:flex;justify-content:space-between;font-size:28px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="grain"></div>
+  <div class="top"><span class="pill">3 分鐘看懂</span><span class="issue">科技白話學 ｜ 能源篇</span></div>
+  <h1>為什麼 <em>AI 資料中心</em><br>這麼耗電？</h1>
+
+  <!-- ① 焦點數字 -->
+  <div class="hero">
+    <div class="big">10<small>×</small></div>
+    <div>
+      <p>一次 AI 對話的耗電量<br>約為<span>傳統搜尋的 10 倍</span></p>
+      <div class="dots">
+        <span>傳統搜尋</span><div class="row"><i></i></div>
+        <span class="ai-l">AI 對話</span><div class="row ai"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② 機櫃對比 -->
+  <div class="sec"><b>VS</b><h2>同樣一個機櫃，耗電差 12 倍</h2></div>
+  <div class="racks">
+    <div class="rack">
+      <svg width="96" height="192" viewBox="0 0 118 236" aria-label="傳統伺服器機櫃">
+        <rect x="4" y="4" width="110" height="228" rx="10" fill="#222A33" stroke="#3A4552" stroke-width="3"/>
+        <g fill="#2E3845" stroke="#45515F" stroke-width="2">
+          <rect x="16" y="20" width="86" height="26" rx="4"/><rect x="16" y="54" width="86" height="26" rx="4"/>
+          <rect x="16" y="88" width="86" height="26" rx="4"/><rect x="16" y="122" width="86" height="26" rx="4"/>
+        </g>
+        <g fill="#86D3E3"><circle cx="30" cy="33" r="4"/><circle cx="30" cy="67" r="4"/><circle cx="30" cy="101" r="4"/><circle cx="30" cy="135" r="4"/></g>
+        <!-- 風扇（氣冷） -->
+        <g stroke="#6F7C8A" stroke-width="3" fill="none"><circle cx="59" cy="192" r="22"/><path d="M59 170 Q70 192 59 214 M37 192 Q59 181 81 192"/></g>
+      </svg>
+      <div>
+        <div class="lab">傳統伺服器機櫃<br>氣冷・約</div>
+        <div class="kw">10<small>kW</small></div>
+        <div class="meter"><span style="width:8.3%;background:var(--ice2)"></span></div>
+        <div class="tag">約 3～4 台冷氣</div>
+      </div>
+    </div>
+    <div class="rack ai">
+      <svg width="96" height="192" viewBox="0 0 118 236" aria-label="AI 液冷機櫃">
+        <rect x="4" y="4" width="110" height="228" rx="10" fill="#1B2A31" stroke="#3E9DB3" stroke-width="3"/>
+        <g fill="#24414B" stroke="#3E9DB3" stroke-width="2">
+          <rect x="16" y="16" width="86" height="18" rx="3"/><rect x="16" y="38" width="86" height="18" rx="3"/>
+          <rect x="16" y="60" width="86" height="18" rx="3"/><rect x="16" y="82" width="86" height="18" rx="3"/>
+          <rect x="16" y="104" width="86" height="18" rx="3"/><rect x="16" y="126" width="86" height="18" rx="3"/>
+          <rect x="16" y="148" width="86" height="18" rx="3"/>
+        </g>
+        <g fill="#E8833A"><circle cx="28" cy="25" r="3.5"/><circle cx="28" cy="47" r="3.5"/><circle cx="28" cy="69" r="3.5"/><circle cx="28" cy="91" r="3.5"/><circle cx="28" cy="113" r="3.5"/><circle cx="28" cy="135" r="3.5"/><circle cx="28" cy="157" r="3.5"/></g>
+        <!-- 液冷管線 -->
+        <path d="M94 16 V200 Q94 214 80 214 H30" stroke="#86D3E3" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M84 24 V190" stroke="#F4B860" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>
+        <g fill="#86D3E3"><circle cx="40" cy="190" r="6"/><circle cx="58" cy="196" r="4"/></g>
+      </svg>
+      <div>
+        <div class="lab">新世代 AI 機櫃<br>液冷・高達</div>
+        <div class="kw">120<small>kW+</small></div>
+        <div class="meter"><span style="width:100%;background:linear-gradient(90deg,var(--ice2),var(--ice))"></span></div>
+        <div class="tag">約 40 台冷氣同時開</div>
+      </div>
+    </div>
+  </div>
+  
+
+  <!-- ③ 三大原因 -->
+  <div class="sec"><b>WHY</b><h2>三大吃電原因</h2></div>
+  <div class="reasons">
+    <div class="reason">
+      <div class="ico"><svg width="64" height="64" viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="6" fill="none" stroke="#E8833A" stroke-width="4"/><rect x="24" y="24" width="16" height="16" rx="3" fill="#F4B860"/><g stroke="#E8833A" stroke-width="4" stroke-linecap="round"><path d="M24 4v8M32 4v8M40 4v8M24 52v8M32 52v8M40 52v8M4 24h8M4 32h8M4 40h8M52 24h8M52 32h8M52 40h8"/></g></svg></div>
+      <div><h3><span>01</span>算力晶片滿載運轉</h3><p>GPU 長時間全速運算，單顆功耗破千瓦</p></div>
+    </div>
+    <div class="reason">
+      <div class="ico"><svg width="64" height="64" viewBox="0 0 64 64"><g fill="none" stroke="#86D3E3" stroke-width="4"><rect x="6" y="14" width="22" height="36" rx="3"/><path d="M12 22h10M12 30h10M12 38h10"/></g><path d="M34 32h24" stroke="#F4B860" stroke-width="4" stroke-dasharray="5 4" stroke-linecap="round"/><path d="M50 24l8 8-8 8" fill="none" stroke="#F4B860" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><h3><span>02</span>高速記憶體與光通訊</h3><p>海量資料高速搬運，連「傳輸」都耗電</p></div>
+    </div>
+    <div class="reason">
+      <div class="ico"><svg width="64" height="64" viewBox="0 0 64 64"><path d="M32 6C24 18 16 27 16 38a16 16 0 0 0 32 0C48 27 40 18 32 6z" fill="none" stroke="#86D3E3" stroke-width="4" stroke-linejoin="round"/><path d="M25 40a7 7 0 0 0 7 7" stroke="#F4B860" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div>
+      <div><h3><span>03</span>散熱從氣冷改成液冷</h3><p>熱到風扇吹不動，改用冷卻液循環帶走熱</p></div>
+    </div>
+  </div>
+
+  <!-- ④ 總結 -->
+  <div class="sum">
+    <h4>白話總結</h4>
+    <ol>
+      <li>AI 每回答一次，都有大量晶片在全速運算。</li>
+      <li>機櫃越塞越滿、越來越燙，散熱也很吃電。</li>
+      <li>AI 競賽比算力，也比誰有穩定充足的電。</li>
+    </ol>
+  </div>
+  <div class="foot"><span>註：數值為公開報導常見估計，僅供科普參考</span><span>科技白話學</span></div>
+</div>
+</body>
+</html>

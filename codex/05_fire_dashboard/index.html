@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>財務自由試算｜FIRE</title>
+<style>
+:root{color-scheme:light;--bg:#f1efe5;--paper:#f9f8f0;--card:#e9ebdc;--text:#21352d;--muted:#506459;--border:#c9cec1;--accent:#28644f;--pale:#e3ead6;--base:#236750;--lo:#687991;--hi:#747f32;--band:#a8bb81;--target:#a6533a}
+:root[data-dark]{color-scheme:dark;--bg:#15241f;--paper:#1d3029;--card:#283d31;--text:#f0eedc;--muted:#c0cec0;--border:#4d6257;--accent:#c4dc9c;--pale:#354e3b;--base:#97e4bd;--lo:#a9bde1;--hi:#d1d99a;--band:#81965d;--target:#f6ae8e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Microsoft JhengHei",system-ui,sans-serif}button,input{font:inherit}button{background:var(--paper);border:1px solid var(--border);border-radius:6px;color:var(--text);cursor:pointer;padding:8px 12px}button:hover,button[aria-pressed=true]{background:var(--pale);border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1360px;margin:auto;padding:26px 38px}.mast{border-top:2px solid var(--accent);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0}.mast span{font-weight:800;letter-spacing:.12em;color:var(--accent)}.mast div{display:flex;gap:8px}
+h1,h2,p{margin:0}h1{font:800 clamp(31px,4vw,54px)/1.2 "Noto Serif TC","Microsoft JhengHei",serif;letter-spacing:-.035em}h2{font-size:21px}.intro{display:flex;justify-content:space-between;align-items:end;gap:15px;padding:22px 0}.intro p,.note,.hint{color:var(--muted)}.kpis{background:var(--card);border:1px solid var(--border);border-radius:12px;display:grid;grid-template-columns:repeat(3,1fr);overflow:hidden;margin-bottom:18px}.kpi{padding:16px 23px;min-width:0}.kpi+.kpi{border-left:1px solid var(--border)}.kpi span{color:var(--muted);font-weight:700}.kpi strong{display:block;font-size:clamp(25px,3.2vw,42px);letter-spacing:-.045em;color:var(--accent);line-height:1.3;margin:3px 0;overflow-wrap:anywhere}.kpi small{display:block;color:var(--muted)}
+.grid{display:grid;grid-template-columns:335px minmax(0,1fr);gap:18px;align-items:start}.panel{background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:19px 22px;min-width:0}summary{font-size:20px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between}summary::after{content:"＋";color:var(--accent)}details[open]>summary::after{content:"−"}summary::-webkit-details-marker{display:none}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.presets button{font-size:12px;padding:7px 2px}.field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0}.field label{font-weight:700}.field input{width:113px;min-width:0;padding:5px 8px;border:1px solid var(--border);border-radius:5px;background:var(--bg);color:var(--text);text-align:right}.stress{margin-top:13px;padding-top:11px;border-top:1px solid var(--border);display:flex;gap:7px;align-items:center;font-weight:700}.stress input{accent-color:var(--accent);width:17px;height:17px}
+.chart-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:5px}.hint{font-size:13px}.legend{display:flex;flex-wrap:wrap;gap:6px 17px;margin:10px 0 4px;font-size:13px}.legend i{display:inline-block;width:15px;border-top:3px solid var(--c);vertical-align:middle;margin-right:5px}.legend .target i{border-top-style:dashed}.plot{position:relative}.plot svg{display:block;width:100%;height:335px;touch-action:pan-y}.tip{position:absolute;pointer-events:none;top:10px;min-width:151px;padding:8px 10px;background:var(--paper);border:1px solid var(--border);border-radius:6px;box-shadow:0 3px 12px #0002;font-size:12px;white-space:nowrap}.note{font-size:13px;border-top:1px solid var(--border);padding-top:10px}.note+.note{border:0;padding-top:4px}
+@media(max-width:850px){.wrap{padding:16px 20px}.grid{grid-template-columns:minmax(0,1fr)}.plot svg{height:310px}}
+@media(max-width:500px){.wrap{padding:12px 13px}.mast{padding:9px 0}.mast span{font-size:12px}.mast button{padding:5px 7px;font-size:12px}.intro{display:block;padding:15px 0 13px}.intro p{font-size:12px;margin-top:4px}.kpis{margin-bottom:10px}.kpi{padding:10px 6px 10px 8px}.kpi span{font-size:11px}.kpi strong{font-size:21px}.kpi small{font-size:10px;line-height:1.3}.grid{gap:10px}.panel{padding:11px 12px}.plot svg{height:276px}.legend{gap:3px 9px;font-size:11px}.legend i{width:11px}.chart-top h2,summary{font-size:17px}.hint,.note{font-size:11px}}
+</style></head>
+<body><main class="wrap">
+<header class="mast"><span>個人財務試算</span><div><button id="theme" aria-pressed="false">深色模式</button><button id="export">匯出 CSV</button></div></header>
+<div class="intro"><h1>財務自由試算</h1><p>調整投入與生活費，看看何時能達到 FIRE 目標。</p></div>
+<section class="kpis" aria-label="試算摘要" aria-live="polite">
+<div class="kpi"><span>FIRE 目標</span><strong id="target"></strong><small>新台幣・今日購買力</small></div>
+<div class="kpi"><span>預計達成年齡</span><strong id="ageResult"></strong><small id="years"></small></div>
+<div class="kpi"><span>退休時預估資產</span><strong id="assetResult"></strong><small id="stressResult"></small></div>
+</section>
+<div class="grid">
+<details id="parameters" class="panel" open><summary>試算參數</summary>
+<div class="presets" aria-label="情境預設"><button data-preset="0" aria-pressed="false">小資剛起步</button><button data-preset="1" aria-pressed="true">雙薪中產</button><button data-preset="2" aria-pressed="false">積極衝刺</button></div>
+<div id="fields"></div>
+<label class="stress"><input type="checkbox" id="stress">退休首年股災 −30%</label>
+</details>
+<section class="panel" aria-labelledby="projection"><div class="chart-top"><h2 id="projection">40 年資產軌跡</h2><span class="hint" id="real"></span></div>
+<div class="legend"><span><i style="--c:var(--lo)"></i>保守 −2 個百分點</span><span><i style="--c:var(--base)"></i>基準</span><span><i style="--c:var(--hi)"></i>樂觀 ＋2 個百分點</span><span class="target"><i style="--c:var(--target)"></i>FIRE 目標</span></div>
+<div class="plot"><svg id="plot" tabindex="0" role="img" aria-label="資產預測圖。游標移動或用左右方向鍵逐年查看。"></svg><div class="tip" id="tip" role="status" hidden></div></div>
+<p class="note">以今日購買力計算，假設每月底投入。三條曲線以名目報酬率上下各移動 2 個百分點，再扣除通膨。</p>
+<p class="note">曲線採持續投入且不提領的試算。開啟股災時，各情境於首次達標後一年一次下跌 30%。</p>
+</section></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const specs=[
+ ['age','目前年齡（歲）',0,120,1],
+ ['assets','可投資資產（元）',0,1e10,1],
+ ['monthly','每月投入（元）',0,1e8,1],
+ ['nominal','名目報酬率（%）',-95,50,.1],
+ ['inflation','通膨率（%）',-50,50,.1],
+ ['spend','退休月生活費（元）',1,1e8,1],
+ ['withdraw','安全提領率（%）',.01,100,.01]
+];
+const presets=[[27,250000,12000,6,2,35000,4],[35,2800000,38000,7,2,50000,4],[31,4200000,68000,8,2,60000,4]];
+const fmt=new Intl.NumberFormat('zh-TW',{maximumFractionDigits:2});
+$('fields').innerHTML=specs.map(([id,label,min,max,step],i)=>'<div class="field"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="number" inputmode="'+(step<1?'decimal':'numeric')+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+presets[1][i]+'" required></div>').join('');
+const svg=$('plot'), tip=$('tip');
+let state, chart, cursor=null;
+const amount=n=>n>=1e8?fmt.format(n/1e8)+' 億':n>=1e4?fmt.format(n/1e4)+' 萬':fmt.format(Math.round(n))+' 元';
+function scenario(initial,deposit,rate,goal,shock){
+  const monthlyRate=Math.pow(1+rate,1/12)-1;
+  let balance=initial, hit=initial>=goal?0:null, shockYear=null;
+  const values=[balance];
+  for(let year=1;year<=40;year++){
+    for(let month=0;month<12;month++) balance=balance*(1+monthlyRate)+deposit;
+    if(shock && hit!==null && year===hit+1){
+      balance*=.7;
+      shockYear=year;
+    }
+    if(hit===null && balance>=goal) hit=year;
+    values.push(balance);
+  }
+  return {values,hit,shockYear};
+}
+function update(){
+  const invalid=specs.map(([id])=>$(id)).find(input=>!input.validity.valid);
+  $('export').disabled=Boolean(invalid);
+  if(invalid){
+    $('real').textContent='請修正「'+invalid.labels[0].textContent+'」的輸入';
+    $('real').setAttribute('role','alert');
+    return;
+  }
+  $('real').removeAttribute('role');
+  const [age,assets,monthly,nominal,inflation,spend,withdraw]=specs.map(([id])=>$(id).valueAsNumber);
+  const real=delta=>(1+(nominal+delta)/100)/(1+inflation/100)-1;
+  const goal=spend*12/(withdraw/100);
+  const series=[-2,0,2].map(delta=>scenario(assets,monthly,real(delta),goal,$('stress').checked));
+  state={age,goal,series,rate:real(0)};
+  const {values,hit,shockYear}=series[1];
+  $('target').textContent=amount(goal);
+  $('ageResult').textContent=hit===null?'40 年內未達標':(age+hit)+' 歲';
+  $('years').textContent=hit===null?'以基準情境推估':hit===0?'目前已達標':'剩餘 '+hit+' 年';
+  $('assetResult').textContent=hit===null?'—':amount(values[hit]);
+  $('stressResult').textContent=shockYear===null?'基準情境首次達標時':'股災後 '+amount(values[shockYear]);
+  $('real').textContent='基準實質報酬率 '+fmt.format(real(0)*100)+'%';
+  draw();
+}
+function draw(){
+  if(!state)return;
+  const w=Math.max(240,svg.clientWidth),h=svg.clientHeight;
+  const l=w<410?53:65,r=w-12,b=h-33,t=16;
+  const values=state.series.map(s=>s.values);
+  const max=Math.max(state.goal,...values.flat());
+  const raw=max/4;
+  const mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  const step=[1,2,2.5,5,10].find(n=>n*mag>=raw)*mag;
+  const upper=Math.ceil(max/step)*step;
+  const X=i=>l+i*(r-l)/40,Y=n=>b-(b-t)*n/upper;
+  chart={w,l,r,t,b,X,Y};
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  let html='';
+  for(let n=0;n<=upper+step*.01;n+=step){
+    const y=Y(n);
+    html+='<path d="M'+l+' '+y+'H'+r+'" stroke="var(--border)"/><text x="'+(l-7)+'" y="'+(y+4)+'" text-anchor="end">'+(n===0?'0':amount(n))+'</text>';
+  }
+  for(let i=0;i<=40;i+=10) html+='<text x="'+X(i)+'" y="'+(b+23)+'" text-anchor="'+(i===40?'end':i===0?'start':'middle')+'">'+(state.age+i)+' 歲</text>';
+  const points=a=>a.map((n,i)=>X(i)+','+Y(n)).join(' ');
+  const lower=values[0].map((n,i)=>Math.min(n,values[1][i],values[2][i]));
+  const higher=values[2].map((n,i)=>Math.max(n,values[1][i],values[0][i]));
+  html+='<polygon points="'+points(higher)+' '+points(lower).split(' ').reverse().join(' ')+'" fill="var(--band)" opacity=".22"/>';
+  html+='<path d="M'+l+' '+Y(state.goal)+'H'+r+'" stroke="var(--target)" stroke-width="2" stroke-dasharray="6 5"/>';
+  ['lo','base','hi'].forEach((color,i)=>{html+='<polyline points="'+points(values[i])+'" fill="none" stroke="var(--'+color+')" stroke-width="'+(i===1?3:1.7)+'" stroke-linejoin="round"/>';});
+  svg.innerHTML='<g fill="var(--muted)" font-size="'+(w<410?11:12)+'">'+html+'</g><g id="cross"></g>';
+  if(cursor!==null) show(cursor);
+}
+function show(i){
+  if(!chart)return;
+  cursor=Math.max(0,Math.min(40,i));
+  const {X,Y,t,b,w}=chart;
+  const x=X(cursor);
+  const amounts=state.series.map(item=>item.values[cursor]);
+  $('cross').innerHTML='<path d="M'+x+' '+t+'V'+b+'" stroke="var(--muted)" stroke-dasharray="4 4"/><circle cx="'+x+'" cy="'+Y(amounts[1])+'" r="5" fill="var(--base)" stroke="var(--paper)" stroke-width="2"/>';
+  tip.hidden=false;
+  tip.style.left=Math.max(2,Math.min(w-154,x+(x>w-177?-159:10)))+'px';
+  tip.innerHTML='<b>'+(state.age+cursor)+' 歲・第 '+cursor+' 年</b><br>保守 '+amount(amounts[0])+'<br>基準 '+amount(amounts[1])+'<br>樂觀 '+amount(amounts[2]);
+}
+function hide(){cursor=null;tip.hidden=true;if($('cross'))$('cross').replaceChildren();}
+svg.addEventListener('pointermove',event=>{if(chart)show(Math.round((event.clientX-svg.getBoundingClientRect().left-chart.l)*40/(chart.r-chart.l)));});
+svg.addEventListener('pointerleave',hide);
+svg.addEventListener('blur',hide);
+svg.addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight','Home','End','Escape'].includes(event.key))return;
+  event.preventDefault();
+  if(event.key==='Escape')hide();
+  else show(event.key==='Home'?0:event.key==='End'?40:(cursor??0)+(event.key==='ArrowRight'?1:-1));
+});
+document.querySelectorAll('[data-preset]').forEach(btn=>btn.onclick=()=>{
+  specs.forEach(([id],i)=>$(id).value=presets[+btn.dataset.preset][i]);
+  document.querySelectorAll('[data-preset]').forEach(other=>other.setAttribute('aria-pressed',String(other===btn)));
+  update();
+});
+$('fields').addEventListener('input',()=>{
+  document.querySelectorAll('[data-preset]').forEach(btn=>btn.setAttribute('aria-pressed','false'));
+  update();
+});
+$('stress').oninput=update;
+$('theme').onclick=()=>{
+  const dark=document.documentElement.toggleAttribute('data-dark');
+  $('theme').setAttribute('aria-pressed',String(dark));
+  $('theme').textContent=dark?'淺色模式':'深色模式';
+};
+$('export').onclick=()=>{
+  const rows=['年次,年齡,保守資產（新台幣元）,基準資產（新台幣元）,樂觀資產（新台幣元）,FIRE 目標（新台幣元）,基準實質報酬率,基準股災'];
+  for(let i=0;i<=40;i++)rows.push([i,state.age+i,...state.series.map(s=>s.values[i].toFixed(2)),state.goal.toFixed(2),state.rate.toFixed(8),state.series[1].shockYear===i?'是':''].join(','));
+  const url=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const link=Object.assign(document.createElement('a'),{href:url,download:'FIRE逐年試算.csv'});
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+if(matchMedia('(max-width:850px)').matches)$('parameters').open=false;
+new ResizeObserver(draw).observe(svg);
+update();
+</script></body></html>
+
